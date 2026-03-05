@@ -1,0 +1,25 @@
+.appLayout {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.appBody {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.appContent {
+  flex: 1;
+  overflow: auto;
+  background: var(--sapBackgroundColor, #f5f6f7);
+  padding-bottom: 100px;
+}
+
+/* Side Navigation styling */
+.sideNav {
+  height: 100%;
+  transition: width 0.2s ease;
+}

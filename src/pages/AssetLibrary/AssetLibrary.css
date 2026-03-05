@@ -1,0 +1,220 @@
+.assetLibraryPage {
+  padding: 1.5rem 2rem;
+  max-width: 1200px;
+}
+
+.assetLibraryPage h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.alSubtitle {
+  margin: 0.375rem 0 1.5rem;
+  font-size: 0.875rem;
+  color: var(--sapContent_LabelColor);
+}
+
+/* ── Toolbar ─────────────────────────────────────────────── */
+.alToolbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.alSearchInput {
+  width: 260px;
+}
+
+/* ── Overview category grid ──────────────────────────────── */
+.alCategoryGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1rem;
+}
+
+.alCategoryCard {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--sapTile_Background, #fff);
+  border: 1px solid var(--sapGroup_ContentBorderColor, #d9d9d9);
+  border-radius: 0.75rem;
+  cursor: pointer;
+  transition: box-shadow 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+.alCategoryCard:hover {
+  border-color: var(--sapBrandColor, #0070f2);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transform: translateY(-1px);
+}
+
+.alCategoryIcon {
+  width: 48px;
+  height: 48px;
+  border-radius: 0.625rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.alCategoryBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.alCategoryTitle {
+  display: block;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--sapTextColor);
+  margin-bottom: 0.125rem;
+}
+
+.alCategoryDesc {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--sapContent_LabelColor);
+  line-height: 1.4;
+}
+
+.alCategoryCount {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--sapContent_LabelColor);
+  flex-shrink: 0;
+  padding: 0 0.25rem;
+}
+
+/* ── Asset card grid (sub-pages) ─────────────────────────── */
+.alGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 0.75rem;
+}
+
+.alCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--sapTile_Background, #fff);
+  border: 1px solid var(--sapGroup_ContentBorderColor, #d9d9d9);
+  border-radius: 0.75rem;
+  transition: box-shadow 0.15s, border-color 0.15s;
+}
+
+.alCard:hover {
+  border-color: var(--sapBrandColor, #0070f2);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.alCardClickable {
+  cursor: pointer;
+}
+
+.alCardIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.alCardBody {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 0.125rem;
+}
+
+.alCardTitle {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--sapTextColor);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.alCardDesc {
+  font-size: 0.75rem;
+  color: var(--sapContent_LabelColor);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ── Badge ───────────────────────────────────────────────── */
+.alBadge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.625rem;
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-top: 0.25rem;
+  width: fit-content;
+}
+
+/* ── Node count pill ─────────────────────────────────────── */
+.alPill {
+  font-size: 0.625rem;
+  font-weight: 700;
+  padding: 0.0625rem 0.4375rem;
+  border-radius: 999px;
+  background: var(--sapInformationBackground, #e1f4ff);
+  color: var(--sapInformationColor, #0070f2);
+  white-space: nowrap;
+}
+
+/* ── Copied hint ─────────────────────────────────────────── */
+.alCopied {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--sapPositiveColor, #256f3a);
+}
+
+/* ── Empty state ─────────────────────────────────────────── */
+.alEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 3rem 1rem;
+  font-size: 0.875rem;
+  color: var(--sapContent_LabelColor);
+  text-align: center;
+}
+
+/* ── Breadcrumbs (shared pattern) ────────────────────────── */
+.breadcrumbNav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  font-size: 0.8125rem;
+  color: var(--sapContent_LabelColor);
+}
+
+.breadcrumbLink {
+  color: var(--sapLinkColor);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.breadcrumbLink:hover {
+  text-decoration: underline;
+}

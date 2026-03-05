@@ -1,0 +1,54 @@
+/* React Flow → Fiori Horizon visual overrides */
+
+.react-flow {
+  --xy-background-color: var(--sapBackgroundColor, #f5f6f7);
+  --xy-node-border-radius: 0.75rem;
+  --xy-edge-stroke: var(--sapContent_ForegroundBorderColor, #c4c6c8);
+  --xy-edge-stroke-selected: var(--sapBrandColor, #0070f2);
+  --xy-edge-stroke-width: 2px;
+}
+
+.react-flow__node {
+  border-radius: 0.75rem;
+  box-shadow: var(--sapContent_Shadow0, 0 0 0.125rem 0 rgba(0,0,0,0.08), 0 0.125rem 0.25rem 0 rgba(0,0,0,0.08));
+  font-family: '72', '72full', Arial, Helvetica, sans-serif;
+}
+
+.react-flow__node.selected {
+  box-shadow: 0 0 0 2px var(--sapBrandColor, #0070f2);
+}
+
+.react-flow__handle {
+  width: 10px;
+  height: 10px;
+  background: var(--sapBrandColor, #0070f2);
+  border: 2px solid #fff;
+}
+
+.react-flow__edge-path {
+  stroke: var(--sapContent_ForegroundBorderColor, #c4c6c8);
+  stroke-width: 2px;
+}
+
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke: var(--sapBrandColor, #0070f2);
+}
+
+.react-flow__minimap {
+  border-radius: 0.5rem;
+  box-shadow: var(--sapContent_Shadow0, 0 0 0.125rem 0 rgba(0,0,0,0.08), 0 0.125rem 0.25rem 0 rgba(0,0,0,0.08));
+}
+
+.react-flow__controls {
+  border-radius: 0.5rem;
+  box-shadow: var(--sapContent_Shadow0, 0 0 0.125rem 0 rgba(0,0,0,0.08), 0 0.125rem 0.25rem 0 rgba(0,0,0,0.08));
+}
+
+.react-flow__controls-button {
+  border: none;
+  background: var(--sapTile_Background, #fff);
+}
+
+.react-flow__controls-button:hover {
+  background: var(--sapList_Hover_Background, #eaecee);
+}

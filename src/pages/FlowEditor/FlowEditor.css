@@ -1,0 +1,197 @@
+.flowEditor {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Toolbar */
+.editorToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1rem;
+  background: var(--sapTile_Background, #fff);
+  border-bottom: 1px solid var(--sapGroup_ContentBorderColor);
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.editorToolbarLeft {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.editorToolbarRight {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.editorFlowName {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--sapTextColor);
+}
+
+/* Body layout */
+.editorBody {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ── Node Library Panel ─────────────────────────────────── */
+.nodeLibrary {
+  width: 260px;
+  background: var(--sapTile_Background, #fff);
+  border-right: 1px solid var(--sapGroup_ContentBorderColor);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.nodeLibrary h3 {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--sapContent_LabelColor);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0;
+  padding: 1rem 1rem 0.5rem;
+}
+
+.librarySearch {
+  padding: 0 0.75rem;
+}
+
+.libraryList {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.25rem 0.75rem;
+}
+
+.libraryItem {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.5rem;
+  cursor: grab;
+  transition: background 0.12s, box-shadow 0.12s;
+  margin-bottom: 2px;
+  user-select: none;
+  border: 1px solid transparent;
+}
+
+.libraryItem:hover {
+  background: var(--sapList_Hover_Background, #eaecee);
+  border-color: var(--sapGroup_ContentBorderColor, #d9d9d9);
+}
+
+.libraryItem:active {
+  cursor: grabbing;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  background: var(--sapList_Active_Background, #dee2e5);
+}
+
+.libraryItemIcon {
+  width: 34px;
+  height: 34px;
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.libraryItemText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.libraryItemLabel {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--sapTextColor);
+  line-height: 1.3;
+}
+
+.libraryItemDesc {
+  font-size: 0.6875rem;
+  color: var(--sapContent_LabelColor);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.libraryEmpty {
+  padding: 1.5rem 0.75rem;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--sapContent_LabelColor);
+}
+
+.libraryHint {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.625rem 1rem;
+  font-size: 0.6875rem;
+  color: var(--sapContent_LabelColor);
+  border-top: 1px solid var(--sapGroup_ContentBorderColor);
+  background: var(--sapGroup_TitleBackground, #f5f6f7);
+}
+
+/* ── Canvas ──────────────────────────────────────────────── */
+.editorCanvas {
+  flex: 1;
+  position: relative;
+}
+
+/* ── Settings Panel ──────────────────────────────────────── */
+.settingsPanel {
+  width: 320px;
+  background: var(--sapTile_Background, #fff);
+  border-left: 1px solid var(--sapGroup_ContentBorderColor);
+  padding: 1rem;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+
+.settingsPanel h3 {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--sapTextColor);
+  margin: 0 0 1rem;
+}
+
+.settingsEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+  color: var(--sapContent_LabelColor);
+  font-size: 0.875rem;
+  text-align: center;
+  gap: 0.5rem;
+}
+
+.settingsField {
+  margin-bottom: 1rem;
+}
+
+.settingsField label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--sapContent_LabelColor);
+  margin-bottom: 0.375rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}

@@ -1,0 +1,372 @@
+.dashboard {
+  padding: 1.5rem 2rem;
+  max-width: 1400px;
+}
+
+/* ── KPI Row ── */
+.kpiRow {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.kpiMiniCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  background: var(--sapTile_Background, #fff);
+  border: 1px solid var(--sapTile_BorderColor, #e5e5e5);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  transition: box-shadow 0.15s;
+}
+
+.kpiMiniCard:hover {
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+.kpiMiniIcon {
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kpiMiniBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.kpiMiniValueRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.kpiMiniValue {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--sapTextColor);
+  line-height: 1.2;
+}
+
+.kpiMiniLabel {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--sapContent_LabelColor);
+  margin-top: 0.125rem;
+}
+
+.kpiTrendBadge {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
+}
+
+.trendUp {
+  background: #e6f4ea;
+  color: #256f3a;
+}
+
+.trendDown {
+  background: #fef0e0;
+  color: #c35500;
+}
+
+.kpiSparkline {
+  display: block;
+  margin-top: 0.375rem;
+}
+
+/* ── Quick Actions ── */
+.quickActions {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+/* ── Two-column grid ── */
+.dashboardGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+.dashboardCol {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* ── AI Insights ── */
+.aiInsightsList {
+  padding: 0 1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.aiInsightItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-left: 3px solid;
+  border-radius: 0.375rem;
+  background: var(--sapList_Background, #fff);
+}
+
+.aiInsightIcon {
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.aiInsightBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.aiInsightTitle {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--sapTextColor);
+  margin-bottom: 0.25rem;
+}
+
+.aiInsightDesc {
+  font-size: 0.8125rem;
+  color: var(--sapContent_LabelColor);
+  line-height: 1.4;
+}
+
+/* ── Active Engagements (enhanced) ── */
+.engagementList {
+  padding: 0 1rem 1rem;
+}
+
+.engagementRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--sapGroup_ContentBorderColor);
+  cursor: pointer;
+}
+
+.engagementRow:last-child {
+  border-bottom: none;
+}
+
+.engagementRow:hover {
+  background: var(--sapList_Hover_Background, #f5f6f7);
+  border-radius: 0.375rem;
+}
+
+.engagementDot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 0.375rem;
+}
+
+.engagementInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.engagementNameRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.engagementName {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--sapTextColor);
+}
+
+.engagementStats {
+  font-size: 0.75rem;
+  color: var(--sapContent_LabelColor);
+  display: flex;
+  gap: 0.75rem;
+}
+
+.engagementAudience {
+  color: var(--sapContent_LabelColor);
+}
+
+.engagementProgressTrack {
+  height: 4px;
+  background: var(--sapGroup_ContentBorderColor, #e5e5e5);
+  border-radius: 2px;
+  margin-top: 0.375rem;
+  overflow: hidden;
+}
+
+.engagementProgressBar {
+  height: 100%;
+  background: var(--sapBrandColor, #0070f2);
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+
+/* ── Activity Chart ── */
+.activityChart {
+  padding: 0.5rem 0;
+}
+
+.activityBars {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+  height: 160px;
+}
+
+.activityBarCol {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+}
+
+.activityBarValue {
+  font-size: 0.6875rem;
+  color: var(--sapContent_LabelColor);
+  margin-bottom: 0.25rem;
+}
+
+.activityBarTrack {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+
+.activityBar {
+  width: 100%;
+  background: #c2d1f0;
+  border-radius: 4px 4px 0 0;
+  transition: height 0.3s ease;
+  min-height: 4px;
+}
+
+.activityBarToday {
+  background: var(--sapBrandColor, #0070f2);
+}
+
+.activityBarDay {
+  font-size: 0.6875rem;
+  color: var(--sapContent_LabelColor);
+  margin-top: 0.375rem;
+}
+
+.activityBarDayToday {
+  font-weight: 700;
+  color: var(--sapBrandColor, #0070f2);
+}
+
+/* ── Template List ── */
+.templateList {
+  padding: 0 1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.templateRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem 0.5rem;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  position: relative;
+}
+
+.templateRow:hover {
+  background: var(--sapList_Hover_Background, #f5f6f7);
+}
+
+.templateRowBorder {
+  position: absolute;
+  left: 0;
+  top: 0.375rem;
+  bottom: 0.375rem;
+  width: 3px;
+  border-radius: 2px;
+}
+
+.templateRowBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.templateRowName {
+  font-weight: 600;
+  font-size: 0.875rem;
+  margin-bottom: 0.25rem;
+}
+
+.templateRowDesc {
+  font-size: 0.8125rem;
+  color: var(--sapContent_LabelColor);
+  margin: 0.25rem 0 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ── LOB badges (shared) ── */
+.lobBadge {
+  font-size: 0.6875rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.25rem;
+  font-weight: 600;
+}
+
+.lobSales { background: #d1efff; color: #0057a3; }
+.lobService { background: #fef0d5; color: #a45e00; }
+.lobCommerce { background: #e0f5e0; color: #256f3a; }
+.lobMarketing { background: #f3e0ff; color: #7800a3; }
+
+/* ── Responsive ── */
+@media (max-width: 1100px) {
+  .kpiRow {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard {
+    padding: 1rem;
+  }
+
+  .kpiRow {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .dashboardGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .quickActions {
+    flex-wrap: wrap;
+  }
+}

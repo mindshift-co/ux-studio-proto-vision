@@ -1,0 +1,156 @@
+/* BaseNode — Horizon-styled card */
+.baseNode {
+  min-width: 200px;
+  max-width: 240px;
+  background: var(--sapTile_Background, #fff);
+  border-radius: 0.75rem;
+  border-left: 4px solid var(--node-accent, var(--sapBrandColor));
+  padding: 0.75rem 1rem;
+  font-family: '72', '72full', Arial, Helvetica, sans-serif;
+  position: relative;
+  transition: box-shadow 0.15s ease;
+}
+
+.baseNode:hover {
+  box-shadow: 0 0 0 1px var(--node-accent, var(--sapBrandColor)), var(--sapContent_Shadow1);
+}
+
+.baseNodeContent {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.baseNodeIcon {
+  width: 36px;
+  height: 36px;
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--node-accent, var(--sapBrandColor)) 12%, transparent);
+  flex-shrink: 0;
+}
+
+.baseNodeIcon ui5-icon {
+  color: var(--node-accent, var(--sapBrandColor));
+  font-size: 1.125rem;
+}
+
+.baseNodeText {
+  flex: 1;
+  min-width: 0;
+}
+
+.baseNodeLabel {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--sapTextColor);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.baseNodeSub {
+  font-size: 0.6875rem;
+  color: var(--sapContent_LabelColor);
+  margin: 0.125rem 0 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Decision node — diamond shape via rotation is complex,
+   so we use a colored diamond icon and keep card shape */
+.decisionNode .baseNode {
+  border-left-color: #e76500;
+}
+
+.decisionNode .baseNodeIcon {
+  transform: rotate(45deg);
+  border-radius: 4px;
+}
+
+.decisionNode .baseNodeIcon ui5-icon {
+  transform: rotate(-45deg);
+}
+
+/* Channel badges */
+.channelBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.625rem;
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
+  background: var(--sapInformationBackground, #e1f4ff);
+  color: var(--sapInformationColor, #0070f2);
+  margin-top: 0.25rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+/* Send message extra content */
+.sendMessageExtra {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.25rem;
+}
+
+.channelBadgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.channelBadgeRow .channelBadge {
+  margin-top: 0;
+}
+
+.channelCheckmark {
+  font-size: 0.5rem;
+  margin-left: 0.1rem;
+}
+
+/* Model indicator for AI */
+.modelBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.625rem;
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
+  background: #f3e0ff;
+  color: #7800a3;
+  margin-top: 0.25rem;
+  font-weight: 600;
+}
+
+/* Handles */
+.baseNode .react-flow__handle {
+  width: 10px;
+  height: 10px;
+}
+
+/* Decision node handle labels */
+.handleLabel {
+  position: absolute;
+  font-size: 0.5625rem;
+  font-weight: 700;
+  color: var(--sapContent_LabelColor);
+  pointer-events: none;
+}
+
+.handleLabelYes {
+  left: -2px;
+  bottom: -18px;
+}
+
+.handleLabelNo {
+  right: -2px;
+  bottom: -18px;
+}

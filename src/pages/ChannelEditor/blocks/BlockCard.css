@@ -1,0 +1,253 @@
+/* ── Block Card ──────────────────────────────────────────── */
+
+.blockCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.625rem;
+  border: 1px solid var(--sapContent_ForegroundBorderColor, #d9d9d9);
+  border-radius: 0.5rem;
+  background: var(--sapTile_Background, #fff);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  cursor: default;
+}
+
+.blockCard:hover {
+  border-color: var(--sapBrandColor, #0070f2);
+  box-shadow: 0 1px 4px rgba(0, 112, 242, 0.08);
+}
+
+.blockCard[draggable='true'] {
+  cursor: grab;
+}
+
+.blockCard[draggable='true']:active {
+  cursor: grabbing;
+  opacity: 0.85;
+}
+
+.blockCardCompact {
+  padding: 0.375rem 0.625rem;
+}
+
+/* Drag handle */
+.blockDragHandle {
+  display: flex;
+  align-items: center;
+  padding: 0.25rem 0;
+  cursor: grab;
+  opacity: 0.4;
+  flex-shrink: 0;
+}
+
+.blockCard:hover .blockDragHandle {
+  opacity: 0.8;
+}
+
+/* Block content */
+.blockContent {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.blockTypeLabel {
+  font-size: 0.625rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--sapContent_LabelColor);
+  letter-spacing: 0.03em;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.blockEditableIndicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--sapBrandColor, #0070f2) 12%, transparent);
+  color: var(--sapBrandColor, #0070f2);
+  border-radius: 0.25rem;
+  padding: 0.0625rem 0.25rem;
+  font-size: 0.5625rem;
+  font-weight: 600;
+}
+
+/* Inline inputs */
+.blockInlineInput {
+  width: 100%;
+  border: 1px solid var(--sapContent_ForegroundBorderColor, #d9d9d9);
+  border-radius: 0.25rem;
+  padding: 0.25rem 0.375rem;
+  font-size: 0.8125rem;
+  font-family: '72', '72full', Arial, Helvetica, sans-serif;
+  color: var(--sapTextColor);
+  background: var(--sapField_Background, #fff);
+  outline: none;
+  transition: border-color 0.12s ease;
+}
+
+.blockInlineInput:focus {
+  border-color: var(--sapBrandColor, #0070f2);
+}
+
+.blockInlineHeading {
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.blockInlineSmall {
+  font-size: 0.75rem;
+  color: var(--sapContent_LabelColor);
+}
+
+.blockInlineTextarea {
+  width: 100%;
+  border: 1px solid var(--sapContent_ForegroundBorderColor, #d9d9d9);
+  border-radius: 0.25rem;
+  padding: 0.25rem 0.375rem;
+  font-size: 0.8125rem;
+  font-family: '72', '72full', Arial, Helvetica, sans-serif;
+  color: var(--sapTextColor);
+  background: var(--sapField_Background, #fff);
+  resize: vertical;
+  outline: none;
+  min-height: 2.5rem;
+  transition: border-color 0.12s ease;
+}
+
+.blockInlineTextarea:focus {
+  border-color: var(--sapBrandColor, #0070f2);
+}
+
+.blockImageInputs,
+.blockButtonInputs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.blockDividerPreview hr {
+  border: none;
+  border-top: 1px solid var(--sapContent_ForegroundBorderColor, #d9d9d9);
+  margin: 0.25rem 0;
+}
+
+.blockSpacerPreview {
+  font-size: 0.6875rem;
+  color: var(--sapContent_LabelColor);
+  text-align: center;
+  padding: 0.125rem 0;
+}
+
+.blockEditableLabelInput {
+  width: 100%;
+  border: 1px dashed color-mix(in srgb, var(--sapBrandColor, #0070f2) 40%, transparent);
+  border-radius: 0.25rem;
+  padding: 0.125rem 0.375rem;
+  font-size: 0.6875rem;
+  font-family: '72', '72full', Arial, Helvetica, sans-serif;
+  color: var(--sapBrandColor, #0070f2);
+  background: color-mix(in srgb, var(--sapBrandColor, #0070f2) 4%, transparent);
+  outline: none;
+}
+
+.blockEditableLabelInput::placeholder {
+  color: color-mix(in srgb, var(--sapBrandColor, #0070f2) 50%, transparent);
+}
+
+/* Actions */
+.blockActions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.blockCard:hover .blockActions {
+  opacity: 1;
+}
+
+.blockActionBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--sapContent_ForegroundBorderColor, #d9d9d9);
+  border-radius: 0.25rem;
+  background: var(--sapField_Background, #fff);
+  cursor: pointer;
+  color: var(--sapContent_LabelColor);
+  transition: all 0.12s ease;
+}
+
+.blockActionBtn:hover {
+  border-color: var(--sapBrandColor, #0070f2);
+  color: var(--sapBrandColor, #0070f2);
+  background: color-mix(in srgb, var(--sapBrandColor, #0070f2) 8%, transparent);
+}
+
+.blockActionBtnActive {
+  border-color: var(--sapBrandColor, #0070f2);
+  color: var(--sapBrandColor, #0070f2);
+  background: color-mix(in srgb, var(--sapBrandColor, #0070f2) 12%, transparent);
+}
+
+.blockActionBtnDelete:hover {
+  border-color: var(--sapNegativeColor, #bb0000);
+  color: var(--sapNegativeColor, #bb0000);
+  background: color-mix(in srgb, var(--sapNegativeColor, #bb0000) 8%, transparent);
+}
+
+/* ── Block Toolbar ──────────────────────────────────────── */
+
+.blockToolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 0.625rem;
+  background: var(--sapList_Background, #fafafa);
+  border: 1px solid var(--sapContent_ForegroundBorderColor, #d9d9d9);
+  border-radius: 0.5rem;
+}
+
+.blockToolbarLabel {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--sapContent_LabelColor);
+  letter-spacing: 0.03em;
+}
+
+.blockToolbarButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.blockToolbarBtn {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--sapContent_ForegroundBorderColor, #d9d9d9);
+  border-radius: 0.375rem;
+  background: var(--sapTile_Background, #fff);
+  cursor: pointer;
+  font-size: 0.6875rem;
+  font-family: '72', '72full', Arial, Helvetica, sans-serif;
+  color: var(--sapTextColor);
+  transition: all 0.12s ease;
+}
+
+.blockToolbarBtn:hover {
+  border-color: var(--sapBrandColor, #0070f2);
+  color: var(--sapBrandColor, #0070f2);
+  background: color-mix(in srgb, var(--sapBrandColor, #0070f2) 6%, transparent);
+}

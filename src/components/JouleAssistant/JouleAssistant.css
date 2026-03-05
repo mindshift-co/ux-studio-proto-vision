@@ -1,0 +1,185 @@
+/* ── Joule Footer Wrapper ──────────────────────────────── */
+.jouleFooter {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  z-index: 90;
+  padding-bottom: 24px;
+}
+
+.jouleFooter > * {
+  pointer-events: auto;
+}
+
+/* ── Activity Sheet ────────────────────────────────────── */
+.jouleSheet {
+  width: 516px;
+  background: #f6f6fa;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-bottom: none;
+  border-radius: 16px 16px 0 0;
+  padding: 8px 16px 36px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 20px 80px 0 rgba(34, 53, 72, 0.25);
+  margin-bottom: 10px;
+}
+
+/* ── User message row ──────────────────────────────────── */
+.jouleUserRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  max-width: 1200px;
+  width: 100%;
+  min-height: 44px;
+}
+
+.jouleUserBubble {
+  background: #fff;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 0.875rem;
+  color: var(--sapTextColor, #1d2d3e);
+  box-shadow: 0 0 2px 0 rgba(34, 53, 72, 0.2);
+  line-height: 22px;
+}
+
+/* ── AI response row ───────────────────────────────────── */
+.jouleAiRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  overflow: hidden;
+}
+
+.jouleSpinnerSlot {
+  width: 48px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.jouleSpinner {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.jouleSpinner span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #5d36ff;
+  animation: jouleBounce 1.2s infinite ease-in-out;
+}
+
+.jouleSpinner span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.jouleSpinner span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes jouleBounce {
+  0%, 60%, 100% { opacity: 0.3; }
+  30% { opacity: 1; }
+}
+
+.jouleAiText {
+  flex: 1;
+  font-size: 0.875rem;
+  color: #223548;
+  line-height: 20px;
+}
+
+.jouleStopBtn {
+  flex-shrink: 0;
+  cursor: pointer;
+  border: 1px solid var(--sapButton_BorderColor, #bcc3ca);
+  background: var(--sapButton_Background, #fff);
+  border-radius: 8px;
+  padding: 5px 8px;
+  min-height: 26px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #5d36ff;
+  line-height: 1;
+}
+
+.jouleStopBtn:hover {
+  background: var(--sapButton_Hover_Background, #eaecee);
+}
+
+/* ── Input Bar ─────────────────────────────────────────── */
+.jouleInputBar {
+  width: 512px;
+  max-width: 512px;
+  height: 32px;
+  border-radius: 100px;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 2px #5d36ff,
+    0 0 2px 0 rgba(120, 88, 255, 0.16),
+    0 8px 16px 0 rgba(120, 88, 255, 0.16);
+  position: relative;
+}
+
+/* Inner white inset ring */
+.jouleInputBar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px #fff;
+  pointer-events: none;
+}
+
+.jouleIconBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  flex-shrink: 0;
+  color: var(--sapContent_IconColor, #346187);
+}
+
+.jouleIconBtn:hover {
+  background: var(--sapButton_Lite_Hover_Background, #eaecee);
+}
+
+.jouleTextInput {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 0.875rem;
+  color: var(--sapTextColor, #1d2d3e);
+  font-family: inherit;
+  min-width: 0;
+}
+
+.jouleTextInput::placeholder {
+  color: #5b738b;
+}

@@ -1,0 +1,67 @@
+.flowsPage {
+  padding: 1.5rem 2rem;
+  max-width: 1400px;
+}
+
+.flowsPage h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0 0 1.5rem;
+  color: var(--sapTextColor);
+}
+
+.flowsToolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.flowsToolbar > :first-child {
+  flex: 1;
+  min-width: 200px;
+}
+
+.flowsTable {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--sapTile_Background, #fff);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  box-shadow: var(--sapContent_Shadow0);
+}
+
+.flowsTable th {
+  text-align: left;
+  padding: 0.75rem 1rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--sapContent_LabelColor);
+  background: var(--sapList_HeaderBackground, #f5f6f7);
+  border-bottom: 1px solid var(--sapGroup_ContentBorderColor);
+}
+
+.flowsTable td {
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  border-bottom: 1px solid var(--sapGroup_ContentBorderColor);
+}
+
+.flowsTable tr:last-child td {
+  border-bottom: none;
+}
+
+.flowsTable tbody tr {
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.flowsTable tbody tr:hover {
+  background: var(--sapList_Hover_Background, #eaecee);
+}
+
+.flowNameCell {
+  font-weight: 600;
+  color: var(--sapLinkColor, #0064d9);
+}

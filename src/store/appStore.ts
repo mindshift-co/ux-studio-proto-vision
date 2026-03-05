@@ -1,0 +1,50 @@
+import { create } from 'zustand';
+import type { BrandConfig } from '@/types/brand';
+import type { EngagementFlow, FlowTemplate } from '@/types/flow';
+import { defaultBrand } from '@/mock/brand';
+import { flows as mockFlows } from '@/mock/flows';
+import { templates as mockTemplates } from '@/mock/templates';
+
+interface AppStoreState {
+  brand: BrandConfig;
+  flows: EngagementFlow[];
+  templates: FlowTemplate[];
+  sideNavCollapsed: boolean;
+  jouleOpen: boolean;
+  jouleInitialPrompt: string;
+
+  setBrand: (brand: Partial<BrandConfig>) => void;
+  updateFlowStatus: (id: string, status: EngagementFlow['status']) => void;
+  addFlow: (flow: EngagementFlow) => void;
+  toggleSideNav: () => void;
+  setJouleOpen: (open: boolean) => void;
+  setJouleInitialPrompt: (prompt: string) => void;
+}
+
+export const useAppStore = create<AppStoreState>((set, get) => ({
+  brand: defaultBrand,
+  flows: mockFlows,
+  templates: mockTemplates,
+  sideNavCollapsed: false,
+  jouleOpen: false,
+  jouleInitialPrompt: '',
+
+  setBrand: (updates) =>
+    set({ brand: { ...get().brand, ...updates } }),
+
+  updateFlowStatus: (id, status) =>
+    set({
+      flows: get().flows.map((f) =>
+        f.id === id ? { ...f, status } : f,
+      ),
+    }),
+
+  addFlow: (flow) => set({ flows: [flow, ...get().flows] }),
+
+  toggleSideNav: () =>
+    set({ sideNavCollapsed: !get().sideNavCollapsed }),
+
+  setJouleOpen: (open) => set({ jouleOpen: open }),
+
+  setJouleInitialPrompt: (prompt) => set({ jouleInitialPrompt: prompt }),
+}));

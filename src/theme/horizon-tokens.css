@@ -1,0 +1,18 @@
+/* SAP Horizon reference tokens + app-level overrides */
+
+:root {
+  --sapBrandColor: #0070f2;
+  --studio-sidebar-width: 240px;
+  --studio-sidebar-collapsed-width: 48px;
+  --studio-shell-height: 44px;
+}
+
+/* Ensure the Horizon theme is fully applied */
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: '72', '72full', Arial, Helvetica, sans-serif;
+  background: var(--sapBackgroundColor, #f5f6f7);
+  color: var(--sapTextColor, #223548);
+}

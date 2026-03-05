@@ -1,0 +1,293 @@
+/* ── Channel Editor Page ─────────────────────────────────── */
+
+.channelEditorPage {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--sapBackgroundColor, #f5f6f7);
+  font-family: '72', '72full', Arial, Helvetica, sans-serif;
+}
+
+/* Toolbar */
+.channelEditorToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1rem;
+  background: var(--sapTile_Background, #fff);
+  border-bottom: 1px solid var(--sapContent_ForegroundBorderColor, #d9d9d9);
+  min-height: 48px;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.channelEditorToolbarLeft {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.channelEditorTitle {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--sapTextColor);
+}
+
+.channelEditorNodeName {
+  font-size: 0.8125rem;
+  color: var(--sapContent_LabelColor);
+  padding-left: 0.5rem;
+  border-left: 1px solid var(--sapContent_ForegroundBorderColor, #d9d9d9);
+}
+
+.channelEditorToolbarRight {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Body */
+.channelEditorBody {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+}
+
+/* Empty state */
+.channelEditorEmpty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  color: var(--sapContent_LabelColor);
+  font-size: 0.875rem;
+}
+
+/* ── Shared Full-Editor Layout ──────────────────────────── */
+
+.fullEditorLayout {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.fullEditorLeft {
+  flex: 1;
+  max-width: 560px;
+  overflow-y: auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  border-right: 1px solid var(--sapContent_ForegroundBorderColor, #d9d9d9);
+}
+
+.fullEditorRight {
+  flex: 1;
+  overflow-y: auto;
+  background: var(--sapBackgroundColor, #f5f6f7);
+  display: flex;
+  flex-direction: column;
+}
+
+.fullEditorSection {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.fullEditorLabel {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--sapContent_LabelColor);
+}
+
+.fullEditorMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.fullEditorCharCount {
+  font-size: 0.6875rem;
+  color: var(--sapContent_LabelColor);
+}
+
+.fullEditorCharOver {
+  color: var(--sapNegativeColor, #bb0000);
+  font-weight: 600;
+}
+
+.fullEditorSegments {
+  font-size: 0.6875rem;
+  color: var(--sapWarningColor, #e76500);
+  font-weight: 600;
+}
+
+.fullEditorHint {
+  font-size: 0.6875rem;
+  color: var(--sapContent_LabelColor);
+  background: color-mix(in srgb, var(--sapInformativeColor, #0070f2) 6%, transparent);
+  border-radius: 0.375rem;
+  padding: 0.5rem 0.625rem;
+  line-height: 1.4;
+}
+
+/* Preview header */
+.fullEditorPreviewHeader {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--sapContent_ForegroundBorderColor, #d9d9d9);
+  background: var(--sapTile_Background, #fff);
+}
+
+.fullEditorPreviewLabel {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--sapContent_LabelColor);
+  letter-spacing: 0.03em;
+}
+
+.fullEditorPreviewFrame {
+  flex: 1;
+  padding: 1.5rem;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+/* ── Phone Preview (SMS) ────────────────────────────────── */
+
+.phonePreview {
+  width: 280px;
+  background: #1c1c1e;
+  border-radius: 2rem;
+  padding: 0.75rem;
+  color: #fff;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
+}
+
+.phoneStatusBar {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.phoneStatusIcons {
+  font-size: 0.5rem;
+  letter-spacing: 0.15em;
+}
+
+.phoneTitle {
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0 0.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.phoneBody {
+  padding: 1rem 0.5rem;
+  min-height: 200px;
+}
+
+.smsBubbleFull {
+  background: #2c6bed;
+  border-radius: 1rem 1rem 0.25rem 1rem;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  max-width: 85%;
+  margin-left: auto;
+  word-break: break-word;
+}
+
+/* ── Push Preview ───────────────────────────────────────── */
+
+.pushPreview {
+  width: 320px;
+}
+
+.pushNotification {
+  display: flex;
+  gap: 0.625rem;
+  background: var(--sapTile_Background, #fff);
+  border-radius: 0.875rem;
+  padding: 0.75rem;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}
+
+.pushNotifIcon {
+  font-size: 1.25rem;
+  color: var(--sapBrandColor, #0070f2);
+  flex-shrink: 0;
+}
+
+.pushNotifContent {
+  flex: 1;
+  min-width: 0;
+}
+
+.pushNotifApp {
+  font-size: 0.625rem;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--sapContent_LabelColor);
+  letter-spacing: 0.02em;
+}
+
+.pushNotifTitle {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--sapTextColor);
+  margin-top: 0.125rem;
+}
+
+.pushNotifBody {
+  font-size: 0.75rem;
+  color: var(--sapContent_LabelColor);
+  line-height: 1.4;
+  margin-top: 0.125rem;
+}
+
+.pushNotifTime {
+  font-size: 0.625rem;
+  color: var(--sapContent_LabelColor);
+  flex-shrink: 0;
+}
+
+/* ── Generic Preview ────────────────────────────────────── */
+
+.genericPreview {
+  width: 360px;
+}
+
+.genericPreviewCard {
+  background: var(--sapTile_Background, #fff);
+  border-radius: 0.75rem;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+
+.genericPreviewHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--sapContent_ForegroundBorderColor, #d9d9d9);
+  font-size: 0.875rem;
+}
+
+.genericPreviewBody {
+  padding: 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--sapTextColor);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
