@@ -11,7 +11,7 @@ import './theme/reactflow-horizon.css';
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <ThemeProvider>
-      <BrowserRouter>
+      <BrowserRouter basename="/ux-studio-proto-1">
         <App />
       </BrowserRouter>
     </ThemeProvider>
