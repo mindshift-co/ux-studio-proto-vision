@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
   ShellBar,
@@ -12,6 +13,7 @@ import '@ui5/webcomponents-icons/dist/workflow-tasks.js';
 import '@ui5/webcomponents-icons/dist/palette.js';
 import '@ui5/webcomponents-icons/dist/puzzle.js';
 import '@ui5/webcomponents-icons/dist/da.js';
+import '@ui5/webcomponents-icons/dist/menu2.js';
 import AppRoutes from '@/routes/index';
 import JouleAssistant from '@/components/JouleAssistant/JouleAssistant';
 import { useAppStore } from '@/store/appStore';
@@ -33,6 +35,7 @@ export default function App() {
   const location = useLocation();
   const jouleOpen = useAppStore((s) => s.jouleOpen);
   const setJouleOpen = useAppStore((s) => s.setJouleOpen);
+  const [sideNavCollapsed, setSideNavCollapsed] = useState(false);
 
   const isEditorPage = location.pathname.includes('/edit');
 
@@ -46,6 +49,15 @@ export default function App() {
       <ShellBar
         primaryTitle="Orchestration Studio"
         logo={<SapLogo />}
+        startButton={
+          !isEditorPage ? (
+            <Button
+              icon="menu2"
+              design="Transparent"
+              onClick={() => setSideNavCollapsed((c) => !c)}
+            />
+          ) : undefined
+        }
         profile={
           <Avatar initials="SM" colorScheme="Accent6" size="XS" />
         }
@@ -66,6 +78,7 @@ export default function App() {
         {!isEditorPage && (
           <SideNavigation
             className="sideNav"
+            collapsed={sideNavCollapsed}
             onSelectionChange={handleNavClick}
           >
             <SideNavigationItem
