@@ -14,6 +14,7 @@ export default function JouleAssistant() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [processingText, setProcessingText] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
+  const initialPromptSent = useRef(false);
   const jouleInitialPrompt = useAppStore((s) => s.jouleInitialPrompt);
   const setJouleInitialPrompt = useAppStore((s) => s.setJouleInitialPrompt);
 
@@ -21,16 +22,26 @@ export default function JouleAssistant() {
 
   const sendMessage = (text: string) => {
     if (!text || isProcessing) return;
-    setMessages((prev) => [...prev, { role: 'user', text }]);
+    setMessages((prev) => {
+      if (prev.length > 0 && prev[prev.length - 1].role === 'user' && prev[prev.length - 1].text === text) {
+        return prev;
+      }
+      return [...prev, { role: 'user', text }];
+    });
     setInput('');
     setIsProcessing(true);
     setProcessingText('Thinking and preparing a response');
 
     setTimeout(() => {
-      setMessages((prev) => [
-        ...prev,
-        { role: 'assistant', text: 'Here is what I found for you.' },
-      ]);
+      setMessages((prev) => {
+        if (prev.length > 0 && prev[prev.length - 1].role === 'assistant') {
+          return prev;
+        }
+        return [
+          ...prev,
+          { role: 'assistant', text: 'Here is what I found for you.' },
+        ];
+      });
       setIsProcessing(false);
       setProcessingText('');
     }, 3000);
@@ -38,7 +49,8 @@ export default function JouleAssistant() {
 
   // Auto-send when initial prompt is set from dashboard hero
   useEffect(() => {
-    if (jouleInitialPrompt) {
+    if (jouleInitialPrompt && !initialPromptSent.current) {
+      initialPromptSent.current = true;
       sendMessage(jouleInitialPrompt);
       setJouleInitialPrompt('');
     }
