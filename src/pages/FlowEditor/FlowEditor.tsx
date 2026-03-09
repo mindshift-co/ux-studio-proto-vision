@@ -378,9 +378,7 @@ function EditorInner() {
         <div className="editorToolbarRight">
           <Button design="Transparent" icon="save">Save</Button>
           <Button design="Transparent" icon="reset">Discard</Button>
-          <Button design="Default" icon="show" onClick={() => navigate(`/flows/${id}/preview`)}>
-            Preview
-          </Button>
+
           <Button design="Default" icon="lab" onClick={() => navigate(`/flows/${id}/simulate`)}>
             Simulate
           </Button>

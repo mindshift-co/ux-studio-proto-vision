@@ -11,6 +11,7 @@ import { migrateSendMessageConfig } from '@/utils/migrateConfig';
 import { syncEditableValueToContent } from '@/pages/ChannelEditor/utils/editableRegionUtils';
 import TemplatePickerDialog from './TemplatePickerDialog';
 import EmailLivePreview from '@/pages/ChannelEditor/editors/EmailLivePreview';
+import ExpandablePreview from '@/components/ExpandablePreview/ExpandablePreview';
 import './SendMessageSettingsPanel.css';
 
 interface Props {
@@ -24,6 +25,7 @@ export default function SendMessageSettingsPanel({ nodeId, data }: Props) {
   const updateNodeData = useFlowStore((s) => s.updateNodeData);
   const [activeTab, setActiveTab] = useState<MessageChannel | null>(null);
   const [templateDialogOpen, setTemplateDialogOpen] = useState(false);
+  const [expandedChannel, setExpandedChannel] = useState<MessageChannel | null>(null);
 
   const config: SendMessageNodeConfig =
     'enabledChannels' in data.config
@@ -214,6 +216,14 @@ export default function SendMessageSettingsPanel({ nodeId, data }: Props) {
 
     if (!hasBody && !hasSubject && !hasTitle && !hasBlocks) return null;
 
+    const expandBtn = (
+      <div className="msgExpandBtn">
+        <Button design="Transparent" icon="resize" onClick={() => setExpandedChannel(ch)}>
+          Expand Preview
+        </Button>
+      </div>
+    );
+
     if (ch === 'email' && hasBlocks) {
       return (
         <div className="inlinePreviewSection">
@@ -226,6 +236,7 @@ export default function SendMessageSettingsPanel({ nodeId, data }: Props) {
               blocks={content.blocks as EmailBlock[]}
             />
           </div>
+          {expandBtn}
         </div>
       );
     }
@@ -238,6 +249,7 @@ export default function SendMessageSettingsPanel({ nodeId, data }: Props) {
             {hasSubject && <div className="previewSubject">{content.subject}</div>}
             {hasBody && <div className="previewBody">{content.body}</div>}
           </div>
+          {expandBtn}
         </div>
       );
     }
@@ -249,6 +261,7 @@ export default function SendMessageSettingsPanel({ nodeId, data }: Props) {
             <div className="previewLabel">SMS Preview</div>
             <div className="smsBubble">{content.body}</div>
           </div>
+          {expandBtn}
         </div>
       );
     }
@@ -261,6 +274,7 @@ export default function SendMessageSettingsPanel({ nodeId, data }: Props) {
             {hasTitle && <div className="previewSubject">{content.title}</div>}
             {hasBody && <div className="previewBody">{content.body}</div>}
           </div>
+          {expandBtn}
         </div>
       );
     }
@@ -272,6 +286,7 @@ export default function SendMessageSettingsPanel({ nodeId, data }: Props) {
           <div className="previewLabel">{CHANNEL_META[ch].label} Preview</div>
           {hasBody && <div className="previewBody">{content.body}</div>}
         </div>
+        {expandBtn}
       </div>
     );
   };
@@ -386,6 +401,15 @@ export default function SendMessageSettingsPanel({ nodeId, data }: Props) {
         <TemplatePickerDialog
           onSelect={handleTemplateSelect}
           onClose={() => setTemplateDialogOpen(false)}
+        />
+      )}
+
+      {expandedChannel && config.channelContents[expandedChannel] && (
+        <ExpandablePreview
+          channel={expandedChannel}
+          content={config.channelContents[expandedChannel]!}
+          open={true}
+          onClose={() => setExpandedChannel(null)}
         />
       )}
     </div>
