@@ -1,0 +1,81 @@
+.flowSimulation {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Toolbar — mirrors FlowEditor */
+.simToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1rem;
+  background: var(--sapTile_Background, #fff);
+  border-bottom: 1px solid var(--sapGroup_ContentBorderColor);
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.simToolbarLeft {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.simToolbarTitle {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--sapTextColor);
+}
+
+.simToolbarSubtitle {
+  font-size: 0.8125rem;
+  color: var(--sapContent_LabelColor);
+  font-weight: 400;
+}
+
+.simToolbarRight {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.simCoverageBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: color-mix(in srgb, #0070f2 10%, transparent);
+  color: #0070f2;
+}
+
+.simCoverageBadge.allValidated {
+  background: color-mix(in srgb, #256f3a 10%, transparent);
+  color: #256f3a;
+}
+
+/* Body: split layout */
+.simBody {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.simCanvasArea {
+  flex: 1;
+  position: relative;
+}
+
+.simPanelArea {
+  width: 420px;
+  flex-shrink: 0;
+  background: var(--sapTile_Background, #fff);
+  border-left: 1px solid var(--sapGroup_ContentBorderColor);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}

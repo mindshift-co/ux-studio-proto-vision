@@ -13,6 +13,7 @@ import LandingPagesPage from '@/pages/AssetLibrary/pages/LandingPagesPage';
 import MediaPage from '@/pages/AssetLibrary/pages/MediaPage';
 import SnippetsPage from '@/pages/AssetLibrary/pages/SnippetsPage';
 import ChannelEditor from '@/pages/ChannelEditor/ChannelEditor';
+import FlowSimulation from '@/pages/FlowSimulation/FlowSimulation';
 
 export default function AppRoutes() {
   return (
@@ -22,6 +23,7 @@ export default function AppRoutes() {
       <Route path="/flows/:id" element={<FlowDisplay />} />
       <Route path="/flows/:id/edit" element={<FlowEditor />} />
       <Route path="/flows/:id/edit/channel/:nodeId/:channel" element={<ChannelEditor />} />
+      <Route path="/flows/:id/simulate" element={<FlowSimulation />} />
       <Route path="/flows/:id/preview" element={<MessagePreview />} />
       <Route path="/flows/:id/activate" element={<FlowActivation />} />
       <Route path="/brand-center" element={<BrandCenter />} />

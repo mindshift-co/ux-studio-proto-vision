@@ -1,0 +1,50 @@
+/* Simulation canvas node states */
+.simNodeDimmed {
+  opacity: 0.25;
+  transition: opacity 0.3s ease;
+}
+
+.simNodeActive {
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+
+.simNodeCurrent {
+  opacity: 1;
+  animation: simPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes simPulse {
+  0%, 100% { filter: drop-shadow(0 0 0 transparent); }
+  50% { filter: drop-shadow(0 0 12px rgba(0, 112, 242, 0.4)); }
+}
+
+/* Validated checkmark overlay — targets .baseNode inside the ReactFlow wrapper
+   so the badge anchors to the visible card (which has position:relative + max-width) */
+.simNodeValidated .baseNode::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #256f3a;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6.5 11.5L3 8l1-1 2.5 2.5L12 4l1 1z' fill='white'/%3E%3C/svg%3E");
+  background-size: 14px;
+  background-position: center;
+  background-repeat: no-repeat;
+  z-index: 10;
+}
+
+/* Edge styles applied via inline */
+.simEdgeActive path {
+  stroke: #0070f2;
+  stroke-width: 3;
+}
+
+.simEdgeDimmed path {
+  stroke: #d9d9d9;
+  stroke-width: 1;
+  opacity: 0.4;
+}

@@ -1,0 +1,118 @@
+.personaSelector {
+  padding: 0.5rem 0;
+}
+
+.personaSelectorTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.personaSelectorTitle h3 {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--sapTextColor);
+}
+
+.aiBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.75rem;
+  font-size: 0.625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: color-mix(in srgb, #7800a3 12%, transparent);
+  color: #7800a3;
+}
+
+.personaSelectorDesc {
+  font-size: 0.8125rem;
+  color: var(--sapContent_LabelColor);
+  margin-bottom: 1rem;
+}
+
+.personaCard {
+  border: 1px solid var(--sapGroup_ContentBorderColor);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  margin-bottom: 0.75rem;
+  background: var(--sapTile_Background, #fff);
+  transition: border-color 0.15s, box-shadow 0.15s;
+  cursor: pointer;
+}
+
+.personaCard:hover {
+  border-color: #0070f2;
+  box-shadow: 0 2px 8px rgba(0, 112, 242, 0.1);
+}
+
+.personaCardHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.personaAvatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.personaCardName {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--sapTextColor);
+}
+
+.personaCardDesc {
+  font-size: 0.75rem;
+  color: var(--sapContent_LabelColor);
+}
+
+.personaCardBody {
+  margin-bottom: 0.75rem;
+}
+
+.personaAttributes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-bottom: 0.75rem;
+}
+
+.personaChip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.375rem;
+  font-size: 0.6875rem;
+  background: var(--sapGroup_TitleBackground, #f5f6f7);
+  color: var(--sapTextColor);
+  border: 1px solid var(--sapGroup_ContentBorderColor);
+}
+
+.personaPathInfo {
+  font-size: 0.6875rem;
+  color: var(--sapContent_LabelColor);
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.personaCardFooter {
+  display: flex;
+  justify-content: flex-end;
+}

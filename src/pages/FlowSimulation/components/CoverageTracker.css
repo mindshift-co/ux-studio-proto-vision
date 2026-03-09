@@ -1,0 +1,89 @@
+.coverageTracker {
+  padding: 1rem;
+  border-top: 1px solid var(--sapGroup_ContentBorderColor);
+  background: var(--sapGroup_TitleBackground, #f5f6f7);
+  flex-shrink: 0;
+}
+
+.coverageHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.coverageTitle {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--sapContent_LabelColor);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.coverageCount {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--sapTextColor);
+}
+
+.coverageBar {
+  height: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--sapContent_LabelColor) 20%, transparent);
+  overflow: hidden;
+  margin-bottom: 0.75rem;
+}
+
+.coverageBarFill {
+  height: 100%;
+  border-radius: 3px;
+  background: #256f3a;
+  transition: width 0.4s ease;
+}
+
+.coverageList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.coverageItem {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--sapTextColor);
+}
+
+.coverageIcon {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.coverageIcon.validated {
+  background: #256f3a;
+  color: #fff;
+  font-size: 0.625rem;
+}
+
+.coverageIcon.pending {
+  background: transparent;
+  border: 2px solid var(--sapContent_LabelColor);
+}
+
+.coverageBanner {
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, #256f3a 8%, transparent);
+  border: 1px solid color-mix(in srgb, #256f3a 20%, transparent);
+  color: #256f3a;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+}

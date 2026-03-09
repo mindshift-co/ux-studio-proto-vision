@@ -1,0 +1,120 @@
+.stepCard {
+  border: 1px solid var(--sapGroup_ContentBorderColor);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+
+.stepCardHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--sapGroup_ContentBorderColor);
+  background: var(--sapGroup_TitleBackground, #f5f6f7);
+}
+
+.stepTypeIcon {
+  width: 32px;
+  height: 32px;
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stepCardTitle {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--sapTextColor);
+}
+
+.stepCardType {
+  font-size: 0.6875rem;
+  color: var(--sapContent_LabelColor);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.stepCardBody {
+  padding: 1rem;
+}
+
+.stepDescription {
+  font-size: 0.8125rem;
+  color: var(--sapTextColor);
+  line-height: 1.6;
+  margin-bottom: 0.75rem;
+}
+
+.stepDescription:last-child {
+  margin-bottom: 0;
+}
+
+/* Decision branch display */
+.decisionBranch {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.decisionBranch.yes {
+  background: color-mix(in srgb, #256f3a 8%, transparent);
+  border: 1px solid color-mix(in srgb, #256f3a 20%, transparent);
+}
+
+.decisionBranch.no {
+  background: color-mix(in srgb, #bb0000 8%, transparent);
+  border: 1px solid color-mix(in srgb, #bb0000 20%, transparent);
+}
+
+.branchLabel {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.decisionBranch.yes .branchLabel { color: #256f3a; }
+.decisionBranch.no .branchLabel { color: #bb0000; }
+
+.branchReason {
+  font-size: 0.75rem;
+  color: var(--sapContent_LabelColor);
+}
+
+/* Wait visual */
+.waitVisual {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, #6b6b6b 6%, transparent);
+  border: 1px solid color-mix(in srgb, #6b6b6b 15%, transparent);
+}
+
+.waitClock {
+  font-size: 1.5rem;
+  color: #6b6b6b;
+}
+
+/* End visual */
+.endVisual {
+  text-align: center;
+  padding: 0.75rem;
+}
+
+.endCheckmark {
+  font-size: 2rem;
+  color: #256f3a;
+  margin-bottom: 0.5rem;
+}
+
+.endPrompt {
+  font-size: 0.8125rem;
+  color: var(--sapContent_LabelColor);
+}

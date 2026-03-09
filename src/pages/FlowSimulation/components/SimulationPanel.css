@@ -1,0 +1,77 @@
+.simPanel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.simPanelContent {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+}
+
+.simPersonaBadge {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  margin-bottom: 1rem;
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, #0070f2 6%, transparent);
+  border: 1px solid color-mix(in srgb, #0070f2 15%, transparent);
+}
+
+.simPersonaBadgeAvatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #0070f2;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.simPersonaBadgeInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.simPersonaBadgeName {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--sapTextColor);
+}
+
+.simPersonaBadgePath {
+  font-size: 0.6875rem;
+  color: var(--sapContent_LabelColor);
+}
+
+.simCompletionCard {
+  text-align: center;
+  padding: 2rem 1rem;
+}
+
+.simCompletionIcon {
+  font-size: 3rem;
+  color: #256f3a;
+  margin-bottom: 1rem;
+}
+
+.simCompletionTitle {
+  font-size: 1.125rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  color: var(--sapTextColor);
+}
+
+.simCompletionDesc {
+  font-size: 0.8125rem;
+  color: var(--sapContent_LabelColor);
+  margin-bottom: 1.5rem;
+}

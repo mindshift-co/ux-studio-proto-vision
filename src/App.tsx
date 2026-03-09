@@ -37,7 +37,7 @@ export default function App() {
   const setJouleOpen = useAppStore((s) => s.setJouleOpen);
   const [sideNavCollapsed, setSideNavCollapsed] = useState(false);
 
-  const isEditorPage = location.pathname.includes('/edit');
+  const isEditorPage = location.pathname.includes('/edit') || location.pathname.includes('/simulate');
 
   const handleNavClick = (e: { detail: { item: HTMLElement } }) => {
     const path = e.detail.item.dataset.path;

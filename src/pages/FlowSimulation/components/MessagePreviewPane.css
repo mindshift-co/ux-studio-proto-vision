@@ -1,0 +1,189 @@
+/* Compact message previews */
+.msgPreviewCompact {
+  margin-top: 0.75rem;
+}
+
+.msgPreviewTabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.msgPreviewTab {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 1rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--sapGroup_ContentBorderColor);
+  background: var(--sapTile_Background, #fff);
+  transition: all 0.15s;
+}
+
+.msgPreviewTab.active {
+  border-color: #0070f2;
+  background: color-mix(in srgb, #0070f2 8%, transparent);
+  color: #0070f2;
+}
+
+/* Compact SMS */
+.compactSms {
+  background: #f2f2f7;
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+}
+
+.compactSmsBubble {
+  max-width: 85%;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.875rem 0.875rem 0.25rem 0.875rem;
+  background: #007aff;
+  color: #fff;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+/* Compact email */
+.compactEmail {
+  border: 1px solid var(--sapGroup_ContentBorderColor);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.compactEmailHeader {
+  padding: 0.625rem 0.75rem;
+  background: var(--sapGroup_TitleBackground, #f5f6f7);
+  border-bottom: 1px solid var(--sapGroup_ContentBorderColor);
+}
+
+.compactEmailSubject {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--sapTextColor);
+}
+
+.compactEmailFrom {
+  font-size: 0.6875rem;
+  color: var(--sapContent_LabelColor);
+}
+
+.compactEmailBody {
+  padding: 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--sapTextColor);
+  line-height: 1.6;
+  max-height: 120px;
+  overflow: hidden;
+  position: relative;
+}
+
+.compactEmailBody::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 40px;
+  background: linear-gradient(transparent, var(--sapTile_Background, #fff));
+}
+
+/* Compact push */
+.compactPush {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 0.75rem;
+  background: #fff;
+  border-radius: 0.75rem;
+  border: 1px solid var(--sapGroup_ContentBorderColor);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+
+.compactPushIcon {
+  width: 32px;
+  height: 32px;
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.75rem;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.compactPushContent {
+  flex: 1;
+  min-width: 0;
+}
+
+.compactPushApp {
+  font-size: 0.625rem;
+  color: #8e8e93;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.compactPushTitle {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  margin: 0.125rem 0;
+}
+
+.compactPushBody {
+  font-size: 0.75rem;
+  color: #3c3c43;
+  line-height: 1.4;
+}
+
+/* Expand button */
+.msgExpandBtn {
+  margin-top: 0.5rem;
+  text-align: right;
+}
+
+/* Modal overlay for expanded preview */
+.previewModalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.previewModalContent {
+  background: var(--sapTile_Background, #fff);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  max-width: 700px;
+  width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.2);
+}
+
+.previewModalHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.previewModalHeader h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.previewModalBody {
+  display: flex;
+  justify-content: center;
+}
