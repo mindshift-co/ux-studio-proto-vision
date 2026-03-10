@@ -14,6 +14,7 @@ import '@ui5/webcomponents-icons/dist/palette.js';
 import '@ui5/webcomponents-icons/dist/puzzle.js';
 import '@ui5/webcomponents-icons/dist/da.js';
 import '@ui5/webcomponents-icons/dist/menu2.js';
+import '@ui5/webcomponents-icons/dist/bar-chart.js';
 import AppRoutes from '@/routes/index';
 import JouleAssistant from '@/components/JouleAssistant/JouleAssistant';
 import { useAppStore } from '@/store/appStore';
@@ -86,6 +87,12 @@ export default function App() {
               icon="home"
               data-path="/"
               selected={location.pathname === '/'}
+            />
+            <SideNavigationItem
+              text="Analytics"
+              icon="bar-chart"
+              data-path="/analytics"
+              selected={location.pathname === '/analytics'}
             />
             <SideNavigationItem
               text="Engagement Flows"

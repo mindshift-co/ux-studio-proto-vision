@@ -14,11 +14,13 @@ import MediaPage from '@/pages/AssetLibrary/pages/MediaPage';
 import SnippetsPage from '@/pages/AssetLibrary/pages/SnippetsPage';
 import ChannelEditor from '@/pages/ChannelEditor/ChannelEditor';
 import FlowSimulation from '@/pages/FlowSimulation/FlowSimulation';
+import Analytics from '@/pages/Analytics/Analytics';
 
 export default function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<Dashboard />} />
+      <Route path="/analytics" element={<Analytics />} />
       <Route path="/flows" element={<EngagementFlows />} />
       <Route path="/flows/:id" element={<FlowDisplay />} />
       <Route path="/flows/:id/edit" element={<FlowEditor />} />
