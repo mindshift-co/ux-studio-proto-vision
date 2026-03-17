@@ -7,6 +7,11 @@ import {
   Select,
   Option,
   ObjectStatus,
+  Table,
+  TableHeaderRow,
+  TableHeaderCell,
+  TableRow,
+  TableCell,
 } from '@ui5/webcomponents-react';
 import { useAppStore } from '@/store/appStore';
 import type { LineOfBusiness, FlowStatus } from '@/types/flow';
@@ -68,35 +73,43 @@ export default function EngagementFlows() {
         </Button>
       </div>
 
-      <table className="flowsTable">
-        <thead>
-          <tr>
-            <th>Flow Name</th>
-            <th>Line of Business</th>
-            <th>Status</th>
-            <th>Last Modified</th>
-            <th>Messages Sent</th>
-          </tr>
-        </thead>
-        <tbody>
-          {filtered.map((flow) => (
-            <tr key={flow.id} onClick={() => navigate(`/flows/${flow.id}`)}>
-              <td className="flowNameCell">{flow.name}</td>
-              <td>{flow.lob}</td>
-              <td>
-                <ObjectStatus
-                  state={statusMap[flow.status] || 'None'}
-                  showDefaultIcon
-                >
-                  {flow.status.charAt(0).toUpperCase() + flow.status.slice(1)}
-                </ObjectStatus>
-              </td>
-              <td>{flow.lastModified}</td>
-              <td>{flow.messagesSent.toLocaleString()}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <Table
+        noDataText="No engagement flows found"
+        onRowClick={(e) => {
+          const rowKey = e.detail.row.rowKey;
+          if (rowKey) navigate(`/flows/${rowKey}`);
+        }}
+        headerRow={
+          <TableHeaderRow>
+            <TableHeaderCell>Flow Name</TableHeaderCell>
+            <TableHeaderCell>Line of Business</TableHeaderCell>
+            <TableHeaderCell>Status</TableHeaderCell>
+            <TableHeaderCell>Last Modified</TableHeaderCell>
+            <TableHeaderCell horizontalAlign="End">Messages Sent</TableHeaderCell>
+          </TableHeaderRow>
+        }
+      >
+        {filtered.map((flow) => (
+          <TableRow key={flow.id} rowKey={flow.id} interactive>
+            <TableCell>
+              <span className="flowNameCell">{flow.name}</span>
+            </TableCell>
+            <TableCell>{flow.lob}</TableCell>
+            <TableCell>
+              <ObjectStatus
+                state={statusMap[flow.status] || 'None'}
+                showDefaultIcon
+              >
+                {flow.status.charAt(0).toUpperCase() + flow.status.slice(1)}
+              </ObjectStatus>
+            </TableCell>
+            <TableCell>{flow.lastModified}</TableCell>
+            <TableCell horizontalAlign="End">
+              {flow.messagesSent.toLocaleString()}
+            </TableCell>
+          </TableRow>
+        ))}
+      </Table>
     </div>
   );
 }

@@ -3,3 +3,62 @@ dist/
 docs/
 .claude/
 .playwright-mcp
+
+# System files
+# ------------
+
+Icon
+.DS_Store
+
+# Temporary files
+# ---------------
+
+/src/media/*
+!/src/media/index.html
+
+# Lock files
+# ---------------
+.lock
+
+# Editors
+# ---------------
+*.sublime-project
+*.sublime-workspace
+/.vscode
+/.idea
+
+# -------------SECURITY-------------
+# NEVER publish these files via Git!
+# -------------SECURITY-------------
+
+# Cache Files
+# ---------------
+
+/src/site/cache/*
+!/src/site/cache/index.html
+/src/assets/css/lessphp/cache/*
+!/src/assets/css/lessphp/cache/index.html
+
+# Accounts
+# ---------------
+
+/src/site/accounts/*
+!/src/site/accounts/index.html
+
+# Sessions
+# ---------------
+
+/src/site/sessions/*
+!/src/site/sessions/index.html
+
+# License
+# ---------------
+/src/site/config/.license
+
+kirby
+vendor
+.ssh
+
+# GAP
+# ---------------
+/gap/dist
