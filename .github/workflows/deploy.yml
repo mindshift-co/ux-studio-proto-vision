@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, v2]
 
 permissions:
   contents: read
@@ -20,14 +20,36 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
-      - run: npm ci
-      - run: npm run build
-      - run: cp dist/index.html dist/404.html
+
+      - name: Build main
+        run: |
+          npm ci
+          npm run build
+          cp dist/index.html dist/404.html
+
+      - name: Checkout v2 into subdirectory
+        uses: actions/checkout@v4
+        with:
+          ref: v2
+          path: v2-src
+
+      - name: Build v2
+        run: |
+          cd v2-src
+          npm ci
+          VITE_BASE_PATH=/ux-studio-proto-vision/v2/ npm run build
+          cp dist/index.html dist/404.html
+          mv dist ../dist/v2
+
       - uses: actions/configure-pages@v4
       - uses: actions/upload-pages-artifact@v3
         with:
