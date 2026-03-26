@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main, v2]
+    branches: [main, v1.1]
 
 permissions:
   contents: read
@@ -36,19 +36,19 @@ jobs:
           npm run build
           cp dist/index.html dist/404.html
 
-      - name: Checkout v2 into subdirectory
+      - name: Checkout v1.1 into subdirectory
         uses: actions/checkout@v4
         with:
-          ref: v2
-          path: v2-src
+          ref: v1.1
+          path: v1.1-src
 
-      - name: Build v2
+      - name: Build v1.1
         run: |
-          cd v2-src
+          cd v1.1-src
           npm ci
-          VITE_BASE_PATH=/ux-studio-proto-vision/v2/ npm run build
+          VITE_BASE_PATH=/ux-studio-proto-vision/v1.1/ npm run build
           cp dist/index.html dist/404.html
-          mv dist ../dist/v2
+          mv dist ../dist/v1.1
 
       - uses: actions/configure-pages@v4
       - uses: actions/upload-pages-artifact@v3
