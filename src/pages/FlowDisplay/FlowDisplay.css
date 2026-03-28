@@ -1,89 +1,376 @@
-.flowDisplay {
-  padding: 1.5rem 2rem;
-  max-width: 1200px;
+/* ── Page shell ──────────────────────────────────────────────────────────── */
+.flowDynamicPage {
+  min-height: 100%;
 }
 
-.flowDisplayHeader {
+.flowDisplayNotFound {
+  padding: 2rem;
+}
+
+/* ── DynamicPageTitle subheader ──────────────────────────────────────────── */
+.flowDynSubheader {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  margin-bottom: 1.5rem;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.875rem;
+  color: var(--sapContent_LabelColor);
 }
 
-.flowDisplayTitle {
+.flowDynDivider {
+  margin: 0 0.15rem;
+  color: var(--sapContent_LabelColor);
+}
+
+.flowDynActions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* ── LOB dots ────────────────────────────────────────────────────────────── */
+.lobDot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.lobSales    { background: #0057a3; }
+.lobService  { background: #a45e00; }
+.lobCommerce { background: #256f3a; }
+.lobMarketing { background: #7800a3; }
+
+/* ── KPI header row ──────────────────────────────────────────────────────── */
+.flowKpiRow {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0.75rem 0;
+}
+
+.flowKpiTile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0 2rem;
+  min-width: 140px;
+}
+
+.flowKpiTile:first-child {
+  padding-left: 0;
+}
+
+.flowKpiValue {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--sapTextColor);
+  line-height: 1;
+}
+
+.flowKpiLabel {
+  font-size: 0.75rem;
+  color: var(--sapContent_LabelColor);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.flowKpiDivider {
+  width: 1px;
+  height: 40px;
+  background: var(--sapGroup_ContentBorderColor);
+  flex-shrink: 0;
+}
+
+/* ── Page content area ───────────────────────────────────────────────────── */
+.flowDisplayContent {
+  padding: 1.5rem 2rem 2rem;
+  max-width: 1200px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* ── About + Performance two-column grid ─────────────────────────────────── */
+.flowDetailsGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+/* About card */
+.flowAboutBody {
+  padding: 1rem 1.25rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.flowDescription {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--sapTextColor);
+  line-height: 1.5;
+}
+
+.flowMetaList {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
 
-.flowDisplayTitle h2 {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 700;
+.flowMetaRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8125rem;
+  gap: 1rem;
 }
 
-.flowDisplayMeta {
+.flowMetaKey {
+  color: var(--sapContent_LabelColor);
+  flex-shrink: 0;
+}
+
+.flowMetaVal {
+  color: var(--sapTextColor);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Performance card */
+.flowPerfBody {
+  padding: 0.5rem 1.25rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.flowPerfRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--sapList_BorderColor);
+  font-size: 0.875rem;
+}
+
+.flowPerfRow:last-child {
+  border-bottom: none;
+}
+
+.flowPerfLabel {
+  color: var(--sapContent_LabelColor);
+}
+
+.flowPerfValue {
+  font-weight: 600;
+  color: var(--sapTextColor);
+}
+
+/* ── Flow Steps card ─────────────────────────────────────────────────────── */
+.flowStepsCard {
+  width: 100%;
+}
+
+.flowStepsBody {
+  padding: 1rem 1.25rem 1.5rem;
+  overflow-x: auto;
+}
+
+/* Empty state */
+.flowStepsEmpty {
+  padding: 3rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.flowStepsEmptyIcon {
+  font-size: 3rem;
+  color: var(--sapContent_NonInteractiveIconColor);
+  margin-bottom: 0.5rem;
+}
+
+.flowStepsEmptyTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--sapTextColor);
+}
+
+.flowStepsEmptyHint {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--sapContent_LabelColor);
+}
+
+/* ── Step list ───────────────────────────────────────────────────────────── */
+.stepList {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.stepList--nested {
+  padding-top: 0.25rem;
+}
+
+.stepItem {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Vertical connector line between steps */
+.stepConnector {
+  width: 2px;
+  height: 20px;
+  background: var(--sapGroup_ContentBorderColor);
+  margin-left: 18px;
+  flex-shrink: 0;
+}
+
+.stepRow {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  font-size: 0.8125rem;
-  color: var(--sapContent_LabelColor);
+  padding: 0.25rem 0;
 }
 
-.flowDisplayActions {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.flowThumbnail {
-  height: 400px;
-  border-radius: 0.75rem;
-  border: 1px solid var(--sapGroup_ContentBorderColor);
-  overflow: hidden;
-  background: var(--sapBackgroundColor);
-  margin-bottom: 1.5rem;
-}
-
-.flowStatsGrid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-.statCard {
-  text-align: center;
-  padding: 1.25rem;
-}
-
-.statValue {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--sapBrandColor);
-  margin: 0;
-}
-
-.statLabel {
-  font-size: 0.8125rem;
-  color: var(--sapContent_LabelColor);
-  margin: 0.25rem 0 0;
-}
-
-.breadcrumbNav {
+/* Step icon circle */
+.stepIconWrap {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
-  font-size: 0.8125rem;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--sapNeutralBackground);
+  border: 1.5px solid var(--sapGroup_ContentBorderColor);
+}
+
+.stepIcon--trigger   { background: #e8f0fa; border-color: #0057a3; }
+.stepIcon--sendMessage { background: #e8f4fc; border-color: #0070f2; }
+.stepIcon--decision  { background: #fdf3e7; border-color: #a45e00; }
+.stepIcon--wait      { background: #f3f3f3; border-color: #8c8c8c; }
+.stepIcon--aiAssistant { background: #f0eafa; border-color: #7800a3; }
+.stepIcon--performAction { background: #eaf4ec; border-color: #256f3a; }
+.stepIcon--end       { background: #fde8e8; border-color: #bb0000; }
+
+.stepIcon {
+  font-size: 1rem;
+}
+
+.stepContent {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.stepLabel {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--sapTextColor);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stepSubtitle {
+  font-size: 0.75rem;
   color: var(--sapContent_LabelColor);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.breadcrumbLink {
-  color: var(--sapLinkColor);
-  cursor: pointer;
-  text-decoration: none;
+.stepBadge {
+  font-size: 0.6875rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: var(--sapNeutralBackground);
+  color: var(--sapContent_LabelColor);
+  border: 1px solid var(--sapGroup_ContentBorderColor);
 }
 
-.breadcrumbLink:hover {
-  text-decoration: underline;
+.stepBadge--trigger    { background: #e8f0fa; color: #0057a3; border-color: #0057a3; }
+.stepBadge--sendMessage { background: #e8f4fc; color: #0070f2; border-color: #0070f2; }
+.stepBadge--decision   { background: #fdf3e7; color: #a45e00; border-color: #a45e00; }
+.stepBadge--wait       { background: #f3f3f3; color: #5c5c5c; border-color: #8c8c8c; }
+.stepBadge--aiAssistant { background: #f0eafa; color: #7800a3; border-color: #7800a3; }
+.stepBadge--performAction { background: #eaf4ec; color: #256f3a; border-color: #256f3a; }
+.stepBadge--end        { background: #fde8e8; color: #bb0000; border-color: #bb0000; }
+
+/* ── Decision branches ───────────────────────────────────────────────────── */
+.stepBranches {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  margin-left: 18px; /* align with connector line */
+  border-left: 2px solid var(--sapGroup_ContentBorderColor);
+  border-right: 2px solid var(--sapGroup_ContentBorderColor);
+  border-bottom: 2px solid var(--sapGroup_ContentBorderColor);
+  border-radius: 0 0 0.5rem 0.5rem;
+  overflow: hidden;
+  margin-bottom: 0;
+}
+
+.stepBranch {
+  padding: 0.75rem 1rem 0.75rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.stepBranch--yes {
+  border-right: 1px solid var(--sapGroup_ContentBorderColor);
+  background: rgba(0, 87, 163, 0.03);
+}
+
+.stepBranch--no {
+  background: rgba(164, 94, 0, 0.03);
+}
+
+.stepBranchLabel {
+  margin-bottom: 0.25rem;
+}
+
+.stepBranchTag {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+}
+
+.stepBranchTag--yes {
+  background: #e8f0fa;
+  color: #0057a3;
+}
+
+.stepBranchTag--no {
+  background: #fdf3e7;
+  color: #a45e00;
+}
+
+.stepBranchEmpty {
+  font-size: 0.875rem;
+  color: var(--sapContent_LabelColor);
+  padding: 0.5rem 0;
+}
+
+/* After branches, re-merge connector */
+.stepItem--end .stepRow {
+  margin-top: 0;
 }

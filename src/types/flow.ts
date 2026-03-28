@@ -27,6 +27,9 @@ export interface EngagementFlow {
   nodes: FlowNode[];
   edges: FlowEdge[];
   estimatedAudience?: number;
+  openRate?: number;
+  clickRate?: number;
+  conversionRate?: number;
 }
 
 export interface FlowTemplate {

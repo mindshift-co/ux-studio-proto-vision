@@ -29,6 +29,9 @@ export const flows: EngagementFlow[] = [
     nodes: [],
     edges: [],
     estimatedAudience: 8_500,
+    openRate: 68.4,
+    clickRate: 24.1,
+    conversionRate: 12.7,
   },
   {
     id: 'flow-lead-nurture',
@@ -42,6 +45,9 @@ export const flows: EngagementFlow[] = [
     nodes: [],
     edges: [],
     estimatedAudience: 3_200,
+    openRate: 52.3,
+    clickRate: 18.9,
+    conversionRate: 8.2,
   },
   {
     id: 'flow-ticket-followup',
@@ -55,6 +61,9 @@ export const flows: EngagementFlow[] = [
     nodes: [],
     edges: [],
     estimatedAudience: 5_800,
+    openRate: 61.0,
+    clickRate: 20.4,
+    conversionRate: 9.8,
   },
   {
     id: 'flow-cart-recovery',
@@ -68,5 +77,8 @@ export const flows: EngagementFlow[] = [
     nodes: [],
     edges: [],
     estimatedAudience: 22_000,
+    openRate: 44.2,
+    clickRate: 31.5,
+    conversionRate: 18.6,
   },
 ];
