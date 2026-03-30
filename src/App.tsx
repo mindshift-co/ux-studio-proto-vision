@@ -15,6 +15,7 @@ import '@ui5/webcomponents-icons/dist/puzzle.js';
 import '@ui5/webcomponents-icons/dist/da.js';
 import '@ui5/webcomponents-icons/dist/menu2.js';
 import '@ui5/webcomponents-icons/dist/bar-chart.js';
+import '@ui5/webcomponents-icons/dist/share-2.js';
 import AppRoutes from '@/routes/index';
 import JouleAssistant from '@/components/JouleAssistant/JouleAssistant';
 import { useAppStore } from '@/store/appStore';
@@ -138,6 +139,12 @@ export default function App() {
                 selected={location.pathname === '/asset-library/snippets'}
               />
             </SideNavigationItem>
+            <SideNavigationItem
+              text="System Map"
+              icon="share-2"
+              data-path="/system-map"
+              selected={location.pathname === '/system-map'}
+            />
           </SideNavigation>
         )}
         <div className="appContent">

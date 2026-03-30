@@ -15,6 +15,7 @@ import SnippetsPage from '@/pages/AssetLibrary/pages/SnippetsPage';
 import ChannelEditor from '@/pages/ChannelEditor/ChannelEditor';
 import FlowSimulation from '@/pages/FlowSimulation/FlowSimulation';
 import Analytics from '@/pages/Analytics/Analytics';
+import SystemMap from '@/pages/SystemMap/SystemMap';
 
 export default function AppRoutes() {
   return (
@@ -35,6 +36,7 @@ export default function AppRoutes() {
       <Route path="/asset-library/landing-pages" element={<LandingPagesPage />} />
       <Route path="/asset-library/media" element={<MediaPage />} />
       <Route path="/asset-library/snippets" element={<SnippetsPage />} />
+      <Route path="/system-map" element={<SystemMap />} />
     </Routes>
   );
 }
