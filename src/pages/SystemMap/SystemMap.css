@@ -294,6 +294,54 @@
   color: #7dd3a8; font-style: italic;
 }
 
+/* ── Joule center column clickable ──────────────── */
+.smJouleCol--clickable {
+  cursor: pointer;
+  border-radius: 10px;
+  transition: background 0.2s;
+}
+.smJouleCol--clickable:hover { background: rgba(77,179,126,0.07); }
+.smJouleCol--active {
+  background: rgba(77,179,126,0.1);
+  box-shadow: 0 0 0 1px rgba(77,179,126,0.35);
+}
+
+/* ── Control Center detail ──────────────────────── */
+.smDetailControlSteps { display: flex; flex-direction: column; gap: 0; }
+
+.smDetailControlStep {
+  display: flex; gap: 14px; align-items: flex-start;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px; padding: 14px 16px;
+}
+.smDetailControlBadge {
+  border: 1px solid;
+  border-radius: 6px; padding: 4px 10px;
+  font-size: 11px; font-weight: 700;
+  white-space: nowrap; flex-shrink: 0;
+  margin-top: 2px;
+}
+.smDetailControlTitle {
+  font-size: 14px; font-weight: 700; color: #e8ecf0;
+  margin-bottom: 5px;
+}
+.smDetailControlDesc {
+  font-size: 13px; color: #8892a4; line-height: 1.5;
+}
+.smDetailControlArrow {
+  text-align: center; color: #fbbf24; font-size: 18px;
+  padding: 4px 0;
+}
+.smDetailControlNote {
+  margin-top: 12px;
+  font-size: 12px; color: #8892a4;
+  background: rgba(251,191,36,0.07);
+  border: 1px solid rgba(251,191,36,0.2);
+  border-radius: 8px; padding: 10px 14px;
+  line-height: 1.5;
+}
+
 /* ── EC panel interactive states ───────────────── */
 .smEcPanel--active {
   box-shadow: 0 0 0 2px rgba(168,85,247,0.5);

@@ -192,31 +192,37 @@ const PRODUCTS: DetailProduct[] = [
 
 export default function SystemMap() {
   const [activeProduct, setActiveProduct] = useState<ProductId>(null);
-  const [detailProduct, setDetailProduct] = useState<ProductId>(null);
+  const [detailPanel, setDetailPanel] = useState<ProductId | 'joule'>(null);
 
-  const detail = PRODUCTS.find(p => p.id === detailProduct) ?? null;
+  const detail = PRODUCTS.find(p => p.id === detailPanel) ?? null;
+  const showJouleDetail = detailPanel === 'joule';
 
   function handleProductClick(id: NonNullable<ProductId>) {
     setActiveProduct(prev => (prev === id ? null : id));
-    setDetailProduct(id);
+    setDetailPanel(id);
   }
 
   function handlePersonaClick(persona: NonNullable<PersonaId>) {
     const product = PERSONA_PRODUCT[persona];
     setActiveProduct(prev => (prev === product ? null : product));
-    setDetailProduct(product);
+    setDetailPanel(product);
+  }
+
+  function handleJouleClick(e: React.MouseEvent) {
+    e.stopPropagation();
+    setDetailPanel(prev => (prev === 'joule' ? null : 'joule'));
   }
 
   function handleWrapperClick(e: React.MouseEvent) {
     if (e.target === e.currentTarget) {
       setActiveProduct(null);
-      setDetailProduct(null);
+      setDetailPanel(null);
     }
   }
 
   function closeDetail() {
     setActiveProduct(null);
-    setDetailProduct(null);
+    setDetailPanel(null);
   }
 
   function cxCardClass(id: NonNullable<ProductId>) {
@@ -317,7 +323,10 @@ export default function SystemMap() {
           </div>
 
           {/* ── JOULE CENTER ── */}
-          <div className="smJouleCol">
+          <div
+            className={`smJouleCol smJouleCol--clickable${detailPanel === 'joule' ? ' smJouleCol--active' : ''}`}
+            onClick={handleJouleClick}
+          >
             <div className="smJouleCore">
               <div className="smJouleIcon">✦</div>
               <div className="smJouleName">Joule AI</div>
@@ -338,6 +347,7 @@ export default function SystemMap() {
               </div>
               <div className="smCtrlNote">Both gates required before go-live</div>
             </div>
+            <div className="smCardHint" style={{ textAlign: 'center' }}>Click to explore ↗</div>
           </div>
 
           {/* ── CX PANEL ── */}
@@ -585,74 +595,133 @@ export default function SystemMap() {
       </div>
 
       {/* ── DETAIL PANEL ── */}
-      {detail && (
+      {(detail || showJouleDetail) && (
         <>
           <div className="smOverlay" onClick={closeDetail} />
           <div className="smDetail" onClick={e => e.stopPropagation()}>
             <button className="smDetailClose" onClick={closeDetail}>✕</button>
 
-            <div className="smDetailHeader" style={{ borderColor: detail.dotColor }}>
-              <div className="smDetailDot" style={{ background: detail.dotColor }} />
-              <div>
-                <div className="smDetailName" style={{ color: detail.color }}>{detail.name}</div>
-                <div className="smDetailSub">{detail.sub}</div>
-              </div>
-            </div>
-
-            <div className="smDetailPersonas">
-              {detail.personas.map(p => (
-                <div key={p.name} className="smDetailPersona">
-                  <div className="smDetailPersonaHeader">
-                    <div className="smDetailAv" style={{ background: p.avatarColor }}>{p.initial}</div>
-                    <div>
-                      <div className="smDetailPersonaName">{p.name}</div>
-                      <div className="smDetailPersonaRole">{p.role}</div>
-                    </div>
+            {showJouleDetail && (
+              <>
+                <div className="smDetailHeader" style={{ borderColor: '#4db37e' }}>
+                  <div className="smDetailDot" style={{ background: '#4db37e' }} />
+                  <div>
+                    <div className="smDetailName" style={{ color: '#7dd3a8' }}>Joule AI</div>
+                    <div className="smDetailSub">Universal Engagement Layer · Orchestrates flows across all SAP products</div>
                   </div>
-                  <div className="smDetailItems">
-                    {p.items.map(item => (
-                      <div key={item.label} className="smDetailItem">
-                        <span className="smDetailItemLabel">{item.label}</span>
-                        <span className="smDetailItemDesc">{item.desc}</span>
+                </div>
+
+                <div className="smDetailSection">
+                  <div className="smDetailSectionTitle">✦ Capabilities</div>
+                  {[
+                    { label: 'Search existing flows', desc: 'Find and reuse flows already built in Engagement Cloud, scoped to the user\'s LOB and context' },
+                    { label: 'Draft engagement brief', desc: 'Generate a structured brief for a new campaign from a natural-language prompt or activity context' },
+                    { label: 'Generate flow structure', desc: 'Propose a multi-step flow skeleton — steps, timing, channels — ready for Richard to refine in EC' },
+                    { label: 'Route across products', desc: 'Determine which CX product and LOB should activate a flow, and hand off to the right system' },
+                    { label: 'Personalise per user', desc: 'Adapt flow content and timing to the individual user\'s profile, preferences, and recent activity' },
+                    { label: 'Surface user widgets', desc: 'Push contextual Joule dashboard widgets to the right persona\'s personal space at the right moment' },
+                  ].map(item => (
+                    <div key={item.label} className="smDetailItem" style={{ marginBottom: 10 }}>
+                      <span className="smDetailItemLabel">{item.label}</span>
+                      <span className="smDetailItemDesc">{item.desc}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="smDetailSection">
+                  <div className="smDetailSectionTitle">🏛 Control Center</div>
+                  <div className="smDetailControlSteps">
+                    <div className="smDetailControlStep">
+                      <div className="smDetailControlBadge" style={{ background: 'rgba(168,85,247,0.2)', borderColor: 'rgba(168,85,247,0.4)', color: '#c084e8' }}>
+                        Gate 1 · EC
+                      </div>
+                      <div className="smDetailControlBody">
+                        <div className="smDetailControlTitle">Engagement Cloud enables the flow</div>
+                        <div className="smDetailControlDesc">Richard (or Agnes) builds the flow in EC, configures content, channels and timing, then marks it as ready. Without this, the flow cannot be activated.</div>
+                      </div>
+                    </div>
+                    <div className="smDetailControlArrow">↓</div>
+                    <div className="smDetailControlStep">
+                      <div className="smDetailControlBadge" style={{ background: 'rgba(110,179,247,0.15)', borderColor: 'rgba(110,179,247,0.35)', color: '#6eb3f7' }}>
+                        Gate 2 · CX
+                      </div>
+                      <div className="smDetailControlBody">
+                        <div className="smDetailControlTitle">CX product activates for users</div>
+                        <div className="smDetailControlDesc">The CX-side approver (e.g. Lisa in SSC) reviews the brief and activates the flow for their contacts. This is the final gate before any messages are sent.</div>
+                      </div>
+                    </div>
+                    <div className="smDetailControlNote">Both gates must be completed before any engagement flow goes live. Neither side can bypass the other.</div>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {detail && (
+              <>
+                <div className="smDetailHeader" style={{ borderColor: detail.dotColor }}>
+                  <div className="smDetailDot" style={{ background: detail.dotColor }} />
+                  <div>
+                    <div className="smDetailName" style={{ color: detail.color }}>{detail.name}</div>
+                    <div className="smDetailSub">{detail.sub}</div>
+                  </div>
+                </div>
+
+                <div className="smDetailPersonas">
+                  {detail.personas.map(p => (
+                    <div key={p.name} className="smDetailPersona">
+                      <div className="smDetailPersonaHeader">
+                        <div className="smDetailAv" style={{ background: p.avatarColor }}>{p.initial}</div>
+                        <div>
+                          <div className="smDetailPersonaName">{p.name}</div>
+                          <div className="smDetailPersonaRole">{p.role}</div>
+                        </div>
+                      </div>
+                      <div className="smDetailItems">
+                        {p.items.map(item => (
+                          <div key={item.label} className="smDetailItem">
+                            <span className="smDetailItemLabel">{item.label}</span>
+                            <span className="smDetailItemDesc">{item.desc}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {detail.triggers && (
+                  <div className="smDetailSection">
+                    <div className="smDetailSectionTitle">⚡ Engagement Triggers</div>
+                    {detail.triggers.map((t, i) => (
+                      <div key={i} className="smDetailTrigger">
+                        <span className={t.arrow === 'blue' ? 'smArrBlue' : 'smArrPurple'}>→</span>
+                        {t.text}
                       </div>
                     ))}
                   </div>
-                </div>
-              ))}
-            </div>
+                )}
 
-            {detail.triggers && (
-              <div className="smDetailSection">
-                <div className="smDetailSectionTitle">⚡ Engagement Triggers</div>
-                {detail.triggers.map((t, i) => (
-                  <div key={i} className="smDetailTrigger">
-                    <span className={t.arrow === 'blue' ? 'smArrBlue' : 'smArrPurple'}>→</span>
-                    {t.text}
+                {detail.channels && (
+                  <div className="smDetailSection">
+                    <div className="smDetailSectionTitle">📡 Channels</div>
+                    <div className="smDetailChips">
+                      {detail.channels.map(ch => (
+                        <span key={ch} className="smDetailChip smDetailChip--purple">{ch}</span>
+                      ))}
+                    </div>
                   </div>
-                ))}
-              </div>
-            )}
+                )}
 
-            {detail.channels && (
-              <div className="smDetailSection">
-                <div className="smDetailSectionTitle">📡 Channels</div>
-                <div className="smDetailChips">
-                  {detail.channels.map(ch => (
-                    <span key={ch} className="smDetailChip smDetailChip--purple">{ch}</span>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {detail.agents && (
-              <div className="smDetailSection">
-                <div className="smDetailSectionTitle">✦ AI Agents</div>
-                <div className="smDetailChips">
-                  {detail.agents.map(a => (
-                    <span key={a} className="smDetailChip smDetailChip--green">{a}</span>
-                  ))}
-                </div>
-              </div>
+                {detail.agents && (
+                  <div className="smDetailSection">
+                    <div className="smDetailSectionTitle">✦ AI Agents</div>
+                    <div className="smDetailChips">
+                      {detail.agents.map(a => (
+                        <span key={a} className="smDetailChip smDetailChip--green">{a}</span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
             )}
           </div>
         </>
