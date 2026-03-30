@@ -2,30 +2,221 @@
 import { useState } from 'react';
 import './SystemMap.css';
 
-type ProductId = 'ssc' | 'commerce' | 'successfactors' | 'ariba' | null;
+type ProductId = 'ec' | 'ssc' | 'commerce' | 'successfactors' | 'ariba' | null;
 type PersonaId = 'tom' | 'lisa' | 'richard' | 'agnes' | null;
 
 const PERSONA_PRODUCT: Record<NonNullable<PersonaId>, NonNullable<ProductId>> = {
   tom: 'ssc',
   lisa: 'ssc',
-  richard: 'ssc', // Richard works in EC but interacts with SSC flows
-  agnes: 'ssc',
+  richard: 'ec',
+  agnes: 'ec',
 };
+
+interface DetailProduct {
+  id: NonNullable<ProductId>;
+  name: string;
+  sub: string;
+  color: string;
+  dotColor: string;
+  personas: {
+    initial: string;
+    name: string;
+    role: string;
+    avatarColor: string;
+    items: { label: string; desc: string }[];
+  }[];
+  triggers?: { text: string; arrow: 'blue' | 'purple' }[];
+  channels?: string[];
+  agents?: string[];
+}
+
+const PRODUCTS: DetailProduct[] = [
+  {
+    id: 'ec',
+    name: 'SAP Engagement Cloud',
+    sub: 'formerly Emarsys · Builds & enables flows',
+    color: '#c084e8',
+    dotColor: '#a855f7',
+    personas: [
+      {
+        initial: 'R', name: 'Richard', role: 'Marketing Manager', avatarColor: '#7800a3',
+        items: [
+          { label: 'Flows', desc: 'Design multi-step customer journeys' },
+          { label: 'Flow builder', desc: 'Configure nodes, timing & branching logic' },
+          { label: 'Automation', desc: 'Set event-based triggers for campaigns' },
+          { label: 'Approvals', desc: 'Review & sign off before flows go live' },
+        ],
+      },
+      {
+        initial: 'A', name: 'Agnes', role: 'Content Editor', avatarColor: '#5b0080',
+        items: [
+          { label: 'Templates', desc: 'Create & maintain per-channel templates' },
+          { label: 'Copy & tone', desc: 'Write brand-aligned messaging' },
+          { label: 'Translations', desc: 'Manage multi-language content variants' },
+          { label: 'Brand check', desc: 'Ensure consistency across all assets' },
+        ],
+      },
+    ],
+    channels: ['Email', 'SMS', 'Push', 'WhatsApp', 'RCS', 'MS Teams'],
+    agents: ['Copywriting', 'Personalisation', 'Image Gen (3rd party)', 'Product Placement', 'Translation & L10n', 'Content Composer', 'Brand Consistency', 'Campaign Execution'],
+  },
+  {
+    id: 'ssc',
+    name: 'Sales & Service Cloud',
+    sub: 'Sales & Service LOB',
+    color: '#6eb3f7',
+    dotColor: '#0057a3',
+    personas: [
+      {
+        initial: 'T', name: 'Tom', role: 'Sales Rep', avatarColor: '#0057a3',
+        items: [
+          { label: 'Accounts', desc: 'Manage daily pipeline and account activities' },
+          { label: 'Opportunities', desc: 'Track deals, stages and forecasts' },
+          { label: 'Joule', desc: 'Trigger engagement flows from account context' },
+          { label: 'Activate', desc: 'Push approved flows live for contacts' },
+        ],
+      },
+      {
+        initial: 'L', name: 'Lisa', role: 'Sales Manager', avatarColor: '#1a4f8c',
+        items: [
+          { label: 'Pipeline', desc: 'Oversee team performance & forecast' },
+          { label: 'Approvals', desc: 'Review & approve briefs and flows' },
+          { label: 'Governance', desc: 'Final activation gate for campaigns' },
+          { label: 'Performance', desc: 'Track campaign results & attribution' },
+        ],
+      },
+    ],
+    triggers: [
+      { text: 'Lead goes cold → Re-engagement flow sent via EC', arrow: 'blue' },
+      { text: 'Support ticket resolved → CSAT survey + upsell offer', arrow: 'blue' },
+      { text: 'Renewal date approaching → Personalised nurture sequence', arrow: 'blue' },
+    ],
+  },
+  {
+    id: 'commerce',
+    name: 'SAP Commerce Cloud',
+    sub: 'B2B / B2C Commerce LOB',
+    color: '#4eca9a',
+    dotColor: '#007850',
+    personas: [
+      {
+        initial: 'M', name: 'Merchandiser', role: 'Commerce Manager', avatarColor: '#007850',
+        items: [
+          { label: 'Catalogue', desc: 'Manage product listings and promotions' },
+          { label: 'Storefront', desc: 'Configure B2B/B2C shop experiences' },
+          { label: 'Segments', desc: 'Set up customer segments for targeting' },
+          { label: 'Campaigns', desc: 'Trigger EC flows from commerce events' },
+        ],
+      },
+      {
+        initial: 'B', name: 'B2B Buyer', role: 'Procurement Contact', avatarColor: '#005a3c',
+        items: [
+          { label: 'Orders', desc: 'Place and track bulk orders' },
+          { label: 'Catalogues', desc: 'Browse contracted product sets' },
+          { label: 'Re-order', desc: 'Repeat and scheduled purchasing' },
+          { label: 'Onboarding', desc: 'Guided supplier & buyer setup' },
+        ],
+      },
+    ],
+    triggers: [
+      { text: 'Cart abandoned → Recovery flow with personalised incentive', arrow: 'blue' },
+      { text: 'Order placed → Confirmation email + cross-sell recommendation', arrow: 'blue' },
+      { text: 'New account registration → Welcome series with onboarding steps', arrow: 'blue' },
+    ],
+  },
+  {
+    id: 'successfactors',
+    name: 'SAP SuccessFactors',
+    sub: 'HR & Employee Experience',
+    color: '#7dd3a8',
+    dotColor: '#256f3a',
+    personas: [
+      {
+        initial: 'H', name: 'HR Manager', role: 'People Operations', avatarColor: '#256f3a',
+        items: [
+          { label: 'Onboarding', desc: 'Create and manage new hire journeys' },
+          { label: 'Learning', desc: 'Assign training and track completion' },
+          { label: 'Performance', desc: 'Run review cycles and feedback loops' },
+          { label: 'Engagement', desc: 'Trigger employee engagement flows' },
+        ],
+      },
+      {
+        initial: 'E', name: 'Employee', role: 'Staff Member', avatarColor: '#1a5230',
+        items: [
+          { label: 'My learning', desc: 'View and complete assigned training' },
+          { label: 'Benefits', desc: 'Access and manage HR benefits' },
+          { label: 'Feedback', desc: 'Participate in reviews and surveys' },
+          { label: 'Updates', desc: 'Receive personalised EC communications' },
+        ],
+      },
+    ],
+    triggers: [
+      { text: 'New hire joins → Personalised onboarding journey', arrow: 'purple' },
+      { text: 'Training course overdue → Reminder sequence with deadline', arrow: 'purple' },
+      { text: 'Role or team change → Transition communication series', arrow: 'purple' },
+    ],
+  },
+  {
+    id: 'ariba',
+    name: 'SAP Ariba',
+    sub: 'Procurement & Supply Chain',
+    color: '#f5a623',
+    dotColor: '#a45e00',
+    personas: [
+      {
+        initial: 'P', name: 'Procurement Mgr', role: 'Sourcing & Contracts', avatarColor: '#a45e00',
+        items: [
+          { label: 'Sourcing', desc: 'Run RFQ/RFP and vendor selection' },
+          { label: 'Contracts', desc: 'Manage contract lifecycle and renewals' },
+          { label: 'Compliance', desc: 'Enforce procurement policy and audit' },
+          { label: 'Suppliers', desc: 'Onboard and evaluate supplier performance' },
+        ],
+      },
+      {
+        initial: 'S', name: 'Supplier', role: 'Vendor / Partner', avatarColor: '#7a4600',
+        items: [
+          { label: 'Onboarding', desc: 'Complete guided supplier setup steps' },
+          { label: 'Catalogues', desc: 'Maintain product and pricing data' },
+          { label: 'Invoicing', desc: 'Submit and track invoice status' },
+          { label: 'Compliance', desc: 'Respond to audit and certification requests' },
+        ],
+      },
+    ],
+    triggers: [
+      { text: 'Supplier onboards → Guided multi-step setup flow', arrow: 'purple' },
+      { text: 'Contract expiring in 30 days → Renewal engagement sequence', arrow: 'purple' },
+      { text: 'Invoice overdue → Escalating payment reminder series', arrow: 'purple' },
+    ],
+  },
+];
 
 export default function SystemMap() {
   const [activeProduct, setActiveProduct] = useState<ProductId>(null);
+  const [detailProduct, setDetailProduct] = useState<ProductId>(null);
+
+  const detail = PRODUCTS.find(p => p.id === detailProduct) ?? null;
 
   function handleProductClick(id: NonNullable<ProductId>) {
     setActiveProduct(prev => (prev === id ? null : id));
+    setDetailProduct(id);
   }
 
   function handlePersonaClick(persona: NonNullable<PersonaId>) {
     const product = PERSONA_PRODUCT[persona];
     setActiveProduct(prev => (prev === product ? null : product));
+    setDetailProduct(product);
   }
 
   function handleWrapperClick(e: React.MouseEvent) {
-    if (e.target === e.currentTarget) setActiveProduct(null);
+    if (e.target === e.currentTarget) {
+      setActiveProduct(null);
+      setDetailProduct(null);
+    }
+  }
+
+  function closeDetail() {
+    setActiveProduct(null);
+    setDetailProduct(null);
   }
 
   function cxCardClass(id: NonNullable<ProductId>) {
@@ -41,11 +232,18 @@ export default function SystemMap() {
     return 'smUserSpace smUserSpace--dimmed';
   }
 
+  function ecPanelClass(ap: ProductId): string {
+    if (ap === 'ec') return ' smEcPanel--active';
+    if (ap !== null) return ' smEcPanel--dimmed';
+    return '';
+  }
+
   return (
     <div className="smPage" onClick={handleWrapperClick}>
       <h1 className="smTitle">AI-First Orchestration — System Architecture</h1>
       <p className="smSubtitle">
         SAP Engagement Cloud (formerly Emarsys) connected to SAP products via Joule AI as the engagement layer
+        <span className="smHint"> · Click any product to explore details</span>
       </p>
 
       {/* ── JOULE WRAPPER ── */}
@@ -55,7 +253,11 @@ export default function SystemMap() {
         <div className="smDiagram">
 
           {/* ── EC PANEL ── */}
-          <div className="smEcPanel">
+          <div
+            className={`smEcPanel${ecPanelClass(activeProduct)}`}
+            onClick={e => { e.stopPropagation(); handleProductClick('ec'); }}
+            style={{ cursor: 'pointer' }}
+          >
             <div className="smOurBadge">Our product</div>
             <div className="smPanelHeader">
               <div className="smPanelDot" style={{ background: '#a855f7' }} />
@@ -65,7 +267,6 @@ export default function SystemMap() {
               </div>
             </div>
 
-            {/* Richard + Agnes side-by-side */}
             <div className="smSubGrid">
               <div className="smSubsec">
                 <div className="smSubsecHeader">
@@ -112,6 +313,7 @@ export default function SystemMap() {
                 'Translation & L10n','Content Composer','Brand Consistency','Campaign Execution'
               ].map(a => <div key={a} className="smAgentChip">{a}</div>)}
             </div>
+            <div className="smCardHint">Click to explore ↗</div>
           </div>
 
           {/* ── JOULE CENTER ── */}
@@ -150,7 +352,6 @@ export default function SystemMap() {
 
             <div className="smCxProducts">
 
-              {/* Sales & Service Cloud — full sub-grid */}
               <div
                 className={cxCardClass('ssc')}
                 style={{ borderColor: 'rgba(0,87,163,0.45)', background: 'rgba(0,87,163,0.1)' }}
@@ -201,9 +402,9 @@ export default function SystemMap() {
                   <div className="smTriggerItem"><strong>e.g.</strong> Ticket resolved <span className="smArrBlue">→</span> CSAT + upsell</div>
                   <div className="smTriggerItem"><strong>e.g.</strong> Renewal due <span className="smArrBlue">→</span> Nurture sequence</div>
                 </div>
+                <div className="smCardHint">Click to explore ↗</div>
               </div>
 
-              {/* Commerce Cloud */}
               <div
                 className={cxCardClass('commerce')}
                 style={{ borderColor: 'rgba(0,120,80,0.4)', background: 'rgba(0,120,80,0.09)' }}
@@ -225,9 +426,9 @@ export default function SystemMap() {
                   <div className="smCxAct"><strong>e.g.</strong> Order placed <span className="smArrBlue">→</span> Confirmation + upsell</div>
                   <div className="smCxAct"><strong>e.g.</strong> New registration <span className="smArrBlue">→</span> Welcome series</div>
                 </div>
+                <div className="smCardHint">Click to explore ↗</div>
               </div>
 
-              {/* SuccessFactors */}
               <div
                 className={cxCardClass('successfactors')}
                 style={{ borderColor: 'rgba(37,111,58,0.35)', background: 'rgba(37,111,58,0.08)' }}
@@ -249,9 +450,9 @@ export default function SystemMap() {
                   <div className="smCxAct"><strong>e.g.</strong> Training overdue <span className="smArrPurple">→</span> Reminder sequence</div>
                   <div className="smCxAct"><strong>e.g.</strong> Role change <span className="smArrPurple">→</span> Transition series</div>
                 </div>
+                <div className="smCardHint">Click to explore ↗</div>
               </div>
 
-              {/* Ariba */}
               <div
                 className={cxCardClass('ariba')}
                 style={{ borderColor: 'rgba(164,94,0,0.35)', background: 'rgba(164,94,0,0.08)' }}
@@ -273,6 +474,7 @@ export default function SystemMap() {
                   <div className="smCxAct"><strong>e.g.</strong> Contract expiring <span className="smArrPurple">→</span> Renewal engagement</div>
                   <div className="smCxAct"><strong>e.g.</strong> Invoice overdue <span className="smArrPurple">→</span> Payment reminder</div>
                 </div>
+                <div className="smCardHint">Click to explore ↗</div>
               </div>
 
             </div>
@@ -381,6 +583,80 @@ export default function SystemMap() {
         <div className="smLegendItem"><div className="smLegendDot" style={{ background: '#fbbf24' }} />Control Center — dual activation gate</div>
         <div className="smLegendItem"><span className="smArrBlue" style={{ fontSize: 12 }}>→</span>Product activity triggers Engagement flow</div>
       </div>
+
+      {/* ── DETAIL PANEL ── */}
+      {detail && (
+        <>
+          <div className="smOverlay" onClick={closeDetail} />
+          <div className="smDetail" onClick={e => e.stopPropagation()}>
+            <button className="smDetailClose" onClick={closeDetail}>✕</button>
+
+            <div className="smDetailHeader" style={{ borderColor: detail.dotColor }}>
+              <div className="smDetailDot" style={{ background: detail.dotColor }} />
+              <div>
+                <div className="smDetailName" style={{ color: detail.color }}>{detail.name}</div>
+                <div className="smDetailSub">{detail.sub}</div>
+              </div>
+            </div>
+
+            <div className="smDetailPersonas">
+              {detail.personas.map(p => (
+                <div key={p.name} className="smDetailPersona">
+                  <div className="smDetailPersonaHeader">
+                    <div className="smDetailAv" style={{ background: p.avatarColor }}>{p.initial}</div>
+                    <div>
+                      <div className="smDetailPersonaName">{p.name}</div>
+                      <div className="smDetailPersonaRole">{p.role}</div>
+                    </div>
+                  </div>
+                  <div className="smDetailItems">
+                    {p.items.map(item => (
+                      <div key={item.label} className="smDetailItem">
+                        <span className="smDetailItemLabel">{item.label}</span>
+                        <span className="smDetailItemDesc">{item.desc}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {detail.triggers && (
+              <div className="smDetailSection">
+                <div className="smDetailSectionTitle">⚡ Engagement Triggers</div>
+                {detail.triggers.map((t, i) => (
+                  <div key={i} className="smDetailTrigger">
+                    <span className={t.arrow === 'blue' ? 'smArrBlue' : 'smArrPurple'}>→</span>
+                    {t.text}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {detail.channels && (
+              <div className="smDetailSection">
+                <div className="smDetailSectionTitle">📡 Channels</div>
+                <div className="smDetailChips">
+                  {detail.channels.map(ch => (
+                    <span key={ch} className="smDetailChip smDetailChip--purple">{ch}</span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {detail.agents && (
+              <div className="smDetailSection">
+                <div className="smDetailSectionTitle">✦ AI Agents</div>
+                <div className="smDetailChips">
+                  {detail.agents.map(a => (
+                    <span key={a} className="smDetailChip smDetailChip--green">{a}</span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 }
