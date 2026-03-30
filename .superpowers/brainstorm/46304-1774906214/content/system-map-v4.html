@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Map v4 — Joule as Universal Layer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: '72', Arial, Helvetica, sans-serif;
+    background: #12161f;
+    color: #e8ecf0;
+    padding: 28px 32px;
+    min-height: 100vh;
+  }
+
+  h1 { font-size: 18px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+  .meta { font-size: 12px; color: #8892a4; margin-bottom: 28px; }
+
+  /* =============================================
+     ARCHITECTURE: 3 horizontal tiers
+     Top:    SAP Products (EC + CX)
+     Middle: Joule AI Layer (full width)
+     Bottom: User Space (personas)
+  ============================================= */
+
+  .arch {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+  }
+
+  /* ---- Tier labels ---- */
+  .tier-label {
+    font-size: 9px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1.2px; color: #8892a4;
+    margin-bottom: 8px;
+  }
+
+  /* =============================================
+     TIER 1: Products
+  ============================================= */
+  .tier-products {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+    gap: 8px;
+    padding: 20px;
+    background: rgba(255,255,255,0.03);
+    border: 1.5px solid rgba(255,255,255,0.09);
+    border-radius: 14px 14px 0 0;
+    border-bottom: none;
+  }
+
+  .product-card {
+    border-radius: 10px;
+    padding: 12px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.04);
+    position: relative;
+  }
+  .product-card.ec {
+    background: rgba(120,0,163,0.14);
+    border-color: rgba(168,85,247,0.5);
+    grid-column: 1;
+  }
+
+  .product-card-header { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .product-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .product-name { font-size: 10.5px; font-weight: 700; }
+  .product-sub { font-size: 8.5px; color: #8892a4; margin-top: 1px; }
+
+  /* EC AI Agents */
+  .agents-mini { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
+  .agent-row {
+    font-size: 8px; color: #a8d8b8;
+    background: rgba(77,179,126,0.1);
+    border-radius: 4px; padding: 2px 6px;
+    display: flex; align-items: center; gap: 3px;
+  }
+  .agent-row::before { content: '✦'; font-size: 7px; color: #4db37e; }
+
+  /* CX product activity items */
+  .cx-activities { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; }
+  .cx-activity {
+    font-size: 8px; line-height: 1.4;
+    color: #8892a4;
+  }
+  .cx-activity strong { color: #b8c8da; font-weight: 600; }
+  .cx-arrow { color: rgba(77,179,126,0.6); font-size: 8px; }
+
+  /* =============================================
+     TIER 2: Joule Layer
+  ============================================= */
+  .tier-joule {
+    position: relative;
+    background: linear-gradient(90deg, rgba(18,48,32,0.95) 0%, rgba(26,70,46,0.95) 50%, rgba(18,48,32,0.95) 100%);
+    border: 2px solid #4db37e;
+    border-top: none;
+    border-bottom: none;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+  /* Joule glow */
+  .tier-joule::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(77,179,126,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .joule-identity {
+    display: flex; align-items: center; gap: 12px;
+    flex-shrink: 0; width: 200px;
+  }
+  .joule-icon-big {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(135deg, #1e6b40, #2d9a5e);
+    border: 1.5px solid #4db37e;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 0 20px rgba(77,179,126,0.3);
+    flex-shrink: 0;
+  }
+  .joule-text-name { font-size: 16px; font-weight: 700; color: #fff; }
+  .joule-text-role { font-size: 9px; color: #7dd3a8; letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+
+  .joule-divider { width: 1px; background: rgba(77,179,126,0.25); margin: 0 20px; align-self: stretch; }
+
+  .joule-capabilities {
+    display: flex; gap: 8px; flex: 1; flex-wrap: wrap; align-items: center;
+  }
+  .joule-cap {
+    background: rgba(77,179,126,0.13);
+    border: 1px solid rgba(77,179,126,0.28);
+    border-radius: 20px; padding: 5px 11px;
+    font-size: 9.5px; color: #a8d8b8; white-space: nowrap;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .joule-cap::before { content: '›'; color: #4db37e; font-weight: 700; font-size: 12px; }
+
+  .ctrl-pill {
+    background: rgba(251,191,36,0.1);
+    border: 1.5px solid rgba(251,191,36,0.45);
+    border-radius: 8px; padding: 6px 11px;
+    flex-shrink: 0; margin-left: 8px;
+  }
+  .ctrl-pill-title { font-size: 8.5px; font-weight: 700; color: #fbbf24; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .ctrl-pill-row { font-size: 8px; color: #e8c97e; margin-bottom: 2px; display: flex; align-items: center; gap: 3px; }
+  .ctrl-pill-note { font-size: 7.5px; color: #8892a4; margin-top: 3px; }
+
+  /* =============================================
+     TIER 3: User Space
+  ============================================= */
+  .tier-users {
+    background: rgba(255,255,255,0.03);
+    border: 1.5px solid rgba(255,255,255,0.09);
+    border-top: none;
+    border-radius: 0 0 14px 14px;
+    padding: 20px;
+    display: flex;
+    gap: 10px;
+  }
+
+  .user-space {
+    flex: 1;
+    border-radius: 10px;
+    padding: 12px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.04);
+    min-width: 0;
+  }
+  .user-space-header {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 10px; padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+  .user-avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: white; flex-shrink: 0;
+  }
+  .user-name { font-size: 12px; font-weight: 600; color: #fff; }
+  .user-role { font-size: 9px; color: #8892a4; margin-top: 1px; }
+  .user-product { font-size: 8px; margin-top: 2px; font-weight: 600; }
+
+  /* Joule Space widgets */
+  .space-label { font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #8892a4; margin-bottom: 5px; }
+  .widgets { display: flex; flex-direction: column; gap: 4px; }
+  .widget {
+    background: rgba(77,179,126,0.08);
+    border: 1px solid rgba(77,179,126,0.2);
+    border-radius: 6px; padding: 4px 8px;
+    font-size: 8.5px; color: #c8e6d6;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .widget-icon { font-size: 11px; flex-shrink: 0; }
+
+  /* Vertical connector lines between tiers */
+  .tier-connector {
+    height: 0;
+    position: relative;
+  }
+  .vert-lines {
+    position: absolute; top: 0; left: 0; width: 100%; height: 28px;
+    pointer-events: none; z-index: 5;
+  }
+
+  /* ---- "Our product" badge ---- */
+  .our-badge {
+    position: absolute; top: -10px; left: 10px;
+    background: #a855f7; color: white;
+    font-size: 8px; font-weight: 700; letter-spacing: 0.5px;
+    text-transform: uppercase; border-radius: 20px; padding: 2px 9px;
+  }
+
+</style>
+</head>
+<body>
+
+<h1>AI-First Orchestration — System Architecture</h1>
+<p class="meta">Joule AI as the universal engagement layer between SAP products and users</p>
+
+<div class="arch">
+
+  <!-- ======================================================
+       TIER 1: SAP Products
+  ====================================================== -->
+  <div style="margin-bottom: 8px;">
+    <div class="tier-label">SAP Products</div>
+  </div>
+
+  <div class="tier-products">
+
+    <!-- Engagement Cloud -->
+    <div class="product-card ec" style="position:relative;">
+      <div class="our-badge">Our product</div>
+      <div class="product-card-header">
+        <div class="product-dot" style="background:#a855f7;"></div>
+        <div>
+          <div class="product-name" style="color:#c084e8;">SAP Engagement Cloud</div>
+          <div class="product-sub">formerly Emarsys</div>
+        </div>
+      </div>
+      <div class="agents-mini">
+        <div class="agent-row">Copywriting</div>
+        <div class="agent-row">Personalisation</div>
+        <div class="agent-row">Image Gen (3rd party)</div>
+        <div class="agent-row">Product Placement</div>
+        <div class="agent-row">Translation &amp; L10n</div>
+        <div class="agent-row">Content Composer</div>
+        <div class="agent-row">Brand Consistency</div>
+        <div class="agent-row">Campaign Execution</div>
+      </div>
+      <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:3px;">
+        <span style="background:rgba(168,85,247,0.15);border-radius:4px;padding:2px 5px;font-size:7.5px;color:#c084e8;">Email</span>
+        <span style="background:rgba(168,85,247,0.15);border-radius:4px;padding:2px 5px;font-size:7.5px;color:#c084e8;">SMS</span>
+        <span style="background:rgba(168,85,247,0.15);border-radius:4px;padding:2px 5px;font-size:7.5px;color:#c084e8;">Push</span>
+        <span style="background:rgba(168,85,247,0.15);border-radius:4px;padding:2px 5px;font-size:7.5px;color:#c084e8;">WhatsApp</span>
+        <span style="background:rgba(168,85,247,0.15);border-radius:4px;padding:2px 5px;font-size:7.5px;color:#c084e8;">RCS</span>
+        <span style="background:rgba(168,85,247,0.15);border-radius:4px;padding:2px 5px;font-size:7.5px;color:#c084e8;">Teams</span>
+      </div>
+    </div>
+
+    <!-- Sales & Service Cloud -->
+    <div class="product-card" style="border-color:rgba(0,87,163,0.4);background:rgba(0,87,163,0.08);">
+      <div class="product-card-header">
+        <div class="product-dot" style="background:#0057a3;"></div>
+        <div>
+          <div class="product-name" style="color:#6eb3f7;">Sales &amp; Service Cloud</div>
+          <div class="product-sub">Sales &amp; Service LOB</div>
+        </div>
+      </div>
+      <div class="cx-activities">
+        <div class="cx-activity"><strong>e.g.</strong> Lead goes cold <span class="cx-arrow">→</span> Re-engagement flow</div>
+        <div class="cx-activity"><strong>e.g.</strong> Ticket resolved <span class="cx-arrow">→</span> CSAT + upsell</div>
+        <div class="cx-activity"><strong>e.g.</strong> Renewal due <span class="cx-arrow">→</span> Nurture sequence</div>
+        <div class="cx-activity"><strong>e.g.</strong> Inactive account <span class="cx-arrow">→</span> Win-back campaign</div>
+      </div>
+    </div>
+
+    <!-- SuccessFactors -->
+    <div class="product-card" style="border-color:rgba(37,111,58,0.4);background:rgba(37,111,58,0.07);">
+      <div class="product-card-header">
+        <div class="product-dot" style="background:#256f3a;"></div>
+        <div>
+          <div class="product-name" style="color:#7dd3a8;">SAP SuccessFactors</div>
+          <div class="product-sub">HR &amp; Employee Experience</div>
+        </div>
+      </div>
+      <div class="cx-activities">
+        <div class="cx-activity"><strong>e.g.</strong> New hire joins <span class="cx-arrow">→</span> Onboarding journey</div>
+        <div class="cx-activity"><strong>e.g.</strong> Training overdue <span class="cx-arrow">→</span> Reminder sequence</div>
+        <div class="cx-activity"><strong>e.g.</strong> Performance review <span class="cx-arrow">→</span> Prep nudge flow</div>
+        <div class="cx-activity"><strong>e.g.</strong> Role change <span class="cx-arrow">→</span> Transition series</div>
+      </div>
+    </div>
+
+    <!-- Ariba -->
+    <div class="product-card" style="border-color:rgba(164,94,0,0.4);background:rgba(164,94,0,0.07);">
+      <div class="product-card-header">
+        <div class="product-dot" style="background:#a45e00;"></div>
+        <div>
+          <div class="product-name" style="color:#f5a623;">SAP Ariba</div>
+          <div class="product-sub">Procurement &amp; Supply Chain</div>
+        </div>
+      </div>
+      <div class="cx-activities">
+        <div class="cx-activity"><strong>e.g.</strong> Supplier onboards <span class="cx-arrow">→</span> Guided setup flow</div>
+        <div class="cx-activity"><strong>e.g.</strong> Contract expiring <span class="cx-arrow">→</span> Renewal engagement</div>
+        <div class="cx-activity"><strong>e.g.</strong> Invoice overdue <span class="cx-arrow">→</span> Payment reminder</div>
+        <div class="cx-activity"><strong>e.g.</strong> RFP issued <span class="cx-arrow">→</span> Supplier alert flow</div>
+      </div>
+    </div>
+
+    <!-- Commerce Cloud -->
+    <div class="product-card" style="border-color:rgba(0,120,80,0.4);background:rgba(0,120,80,0.07);">
+      <div class="product-card-header">
+        <div class="product-dot" style="background:#007850;"></div>
+        <div>
+          <div class="product-name" style="color:#4eca9a;">SAP Commerce Cloud</div>
+          <div class="product-sub">B2B / B2C Commerce LOB</div>
+        </div>
+      </div>
+      <div class="cx-activities">
+        <div class="cx-activity"><strong>e.g.</strong> Cart abandoned <span class="cx-arrow">→</span> Recovery flow</div>
+        <div class="cx-activity"><strong>e.g.</strong> Order placed <span class="cx-arrow">→</span> Confirmation + upsell</div>
+        <div class="cx-activity"><strong>e.g.</strong> New registration <span class="cx-arrow">→</span> Welcome series</div>
+        <div class="cx-activity"><strong>e.g.</strong> Post-purchase <span class="cx-arrow">→</span> Review request flow</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ======================================================
+       TIER 2: Joule AI Layer (full width)
+  ====================================================== -->
+  <div style="margin: 0;">
+    <div class="tier-joule">
+      <div class="joule-identity">
+        <div class="joule-icon-big">✦</div>
+        <div>
+          <div class="joule-text-name">Joule AI</div>
+          <div class="joule-text-role">Universal Engagement Layer</div>
+        </div>
+      </div>
+
+      <div class="joule-divider"></div>
+
+      <div class="joule-capabilities">
+        <div class="joule-cap">Search existing flows</div>
+        <div class="joule-cap">Draft engagement brief</div>
+        <div class="joule-cap">Generate flow structure</div>
+        <div class="joule-cap">Route across products</div>
+        <div class="joule-cap">Personalise per user</div>
+        <div class="joule-cap">Surface contextual widgets</div>
+      </div>
+
+      <div class="ctrl-pill">
+        <div class="ctrl-pill-title">🏛 Control Center</div>
+        <div class="ctrl-pill-row"><span style="color:#fbbf24;font-weight:700;">EC →</span>&nbsp;Enables flow</div>
+        <div class="ctrl-pill-row"><span style="color:#fbbf24;font-weight:700;">CX →</span>&nbsp;Activates for users</div>
+        <div class="ctrl-pill-note">Both gates required</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================
+       TIER 3: User Space (Joule personal space)
+  ====================================================== -->
+  <div style="margin-top: 8px;">
+    <div class="tier-label">User Space — Joule Personal Dashboard</div>
+  </div>
+
+  <div class="tier-users">
+
+    <!-- Tom — Sales Rep -->
+    <div class="user-space">
+      <div class="user-space-header">
+        <div class="user-avatar" style="background:#0057a3;">T</div>
+        <div>
+          <div class="user-name">Tom</div>
+          <div class="user-role">Sales Rep</div>
+          <div class="user-product" style="color:#6eb3f7;">Sales &amp; Service Cloud</div>
+        </div>
+      </div>
+      <div class="space-label">Joule Space</div>
+      <div class="widgets">
+        <div class="widget"><span class="widget-icon">📋</span>Active engagement flows (3)</div>
+        <div class="widget"><span class="widget-icon">🔔</span>Pending approval from Lisa</div>
+        <div class="widget"><span class="widget-icon">👥</span>Inactive accounts — 320</div>
+        <div class="widget"><span class="widget-icon">💬</span>Ask Joule to create a flow…</div>
+      </div>
+    </div>
+
+    <!-- Lisa — Sales Manager -->
+    <div class="user-space">
+      <div class="user-space-header">
+        <div class="user-avatar" style="background:#1a4f8c;">L</div>
+        <div>
+          <div class="user-name">Lisa</div>
+          <div class="user-role">Sales Manager</div>
+          <div class="user-product" style="color:#6eb3f7;">Sales &amp; Service Cloud</div>
+        </div>
+      </div>
+      <div class="space-label">Joule Space</div>
+      <div class="widgets">
+        <div class="widget"><span class="widget-icon">✅</span>Briefs awaiting approval (2)</div>
+        <div class="widget"><span class="widget-icon">📊</span>Flow performance — this week</div>
+        <div class="widget"><span class="widget-icon">🔀</span>Flows active for my team</div>
+        <div class="widget"><span class="widget-icon">💬</span>Ask Joule for a summary…</div>
+      </div>
+    </div>
+
+    <!-- Richard — Marketing Manager -->
+    <div class="user-space">
+      <div class="user-space-header">
+        <div class="user-avatar" style="background:#7800a3;">R</div>
+        <div>
+          <div class="user-name">Richard</div>
+          <div class="user-role">Marketing Manager</div>
+          <div class="user-product" style="color:#c084e8;">Engagement Cloud</div>
+        </div>
+      </div>
+      <div class="space-label">Joule Space</div>
+      <div class="widgets">
+        <div class="widget"><span class="widget-icon">🔀</span>Flows in review (1)</div>
+        <div class="widget"><span class="widget-icon">📬</span>New brief from SSC — Tom</div>
+        <div class="widget"><span class="widget-icon">📊</span>Campaign performance</div>
+        <div class="widget"><span class="widget-icon">💬</span>Generate a new flow…</div>
+      </div>
+    </div>
+
+    <!-- Agnes — Content Editor -->
+    <div class="user-space">
+      <div class="user-space-header">
+        <div class="user-avatar" style="background:#5b0080;">A</div>
+        <div>
+          <div class="user-name">Agnes</div>
+          <div class="user-role">Content Editor</div>
+          <div class="user-product" style="color:#c084e8;">Engagement Cloud</div>
+        </div>
+      </div>
+      <div class="space-label">Joule Space</div>
+      <div class="widgets">
+        <div class="widget"><span class="widget-icon">✏️</span>Content drafts to review (2)</div>
+        <div class="widget"><span class="widget-icon">🌍</span>Translations pending — 3 langs</div>
+        <div class="widget"><span class="widget-icon">🎨</span>Brand check: 1 issue flagged</div>
+        <div class="widget"><span class="widget-icon">💬</span>Ask Joule to refine copy…</div>
+      </div>
+    </div>
+
+    <!-- Generic end-user -->
+    <div class="user-space" style="border-color:rgba(255,255,255,0.07); opacity:0.75;">
+      <div class="user-space-header">
+        <div class="user-avatar" style="background:#444c5e;">?</div>
+        <div>
+          <div class="user-name">Any User</div>
+          <div class="user-role">Any SAP product role</div>
+          <div class="user-product" style="color:#8892a4;">SuccessFactors · Ariba · Commerce…</div>
+        </div>
+      </div>
+      <div class="space-label">Joule Space</div>
+      <div class="widgets">
+        <div class="widget" style="opacity:0.7;"><span class="widget-icon">📦</span>Relevant flows for my context</div>
+        <div class="widget" style="opacity:0.7;"><span class="widget-icon">🔔</span>Notifications &amp; tasks</div>
+        <div class="widget" style="opacity:0.7;"><span class="widget-icon">📊</span>My engagement metrics</div>
+        <div class="widget" style="opacity:0.7;"><span class="widget-icon">💬</span>Ask Joule…</div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Legend -->
+<div style="max-width:1100px; margin: 16px auto 0; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.07); display:flex; gap:18px; flex-wrap:wrap; font-size:10.5px; color:#8892a4;">
+  <div style="display:flex;align-items:center;gap:5px;"><div style="width:7px;height:7px;border-radius:50%;background:#a855f7;"></div>SAP Engagement Cloud (formerly Emarsys)</div>
+  <div style="display:flex;align-items:center;gap:5px;"><div style="width:7px;height:7px;border-radius:50%;background:#4db37e;"></div>Joule AI — Universal Engagement Layer</div>
+  <div style="display:flex;align-items:center;gap:5px;"><div style="width:7px;height:7px;border-radius:50%;background:#6eb3f7;"></div>SAP CX &amp; Connected Products</div>
+  <div style="display:flex;align-items:center;gap:5px;"><div style="width:7px;height:7px;border-radius:50%;background:#fbbf24;"></div>Control Center — dual activation gate</div>
+  <div style="display:flex;align-items:center;gap:5px;"><span style="color:rgba(77,179,126,0.8);font-size:12px;">→</span>Product activity triggers an Engagement flow</div>
+</div>
+
+</body>
+</html>

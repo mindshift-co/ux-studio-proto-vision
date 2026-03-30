@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Illustration Layout Approaches</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: '72', '72full', Arial, Helvetica, sans-serif;
+    background: #f5f6f7;
+    color: #32363a;
+    padding: 24px;
+  }
+  h1 { font-size: 20px; font-weight: 600; margin-bottom: 6px; color: #1d2d3e; }
+  .subtitle { font-size: 14px; color: #6a6d70; margin-bottom: 28px; }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+
+  .option-card {
+    background: #fff;
+    border: 2px solid #e5e5e5;
+    border-radius: 12px;
+    padding: 0;
+    cursor: pointer;
+    transition: all 0.2s;
+    overflow: hidden;
+  }
+  .option-card:hover { border-color: #0064d9; box-shadow: 0 4px 16px rgba(0,100,217,0.15); transform: translateY(-2px); }
+  .option-card.selected { border-color: #0064d9; box-shadow: 0 0 0 3px rgba(0,100,217,0.2); }
+
+  .option-label {
+    background: #0064d9;
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .option-label .badge {
+    background: rgba(255,255,255,0.25);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 10px;
+  }
+
+  .preview-area {
+    padding: 16px;
+    min-height: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* ---- OPTION A: Swimlane ---- */
+  .swimlane-container { display: flex; flex-direction: column; gap: 4px; height: 100%; }
+  .swim-platform {
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .swim-label { font-size: 10px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 2px; opacity: 0.8; }
+  .swim-row { display: flex; align-items: center; gap: 6px; }
+  .swim-persona {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    background: rgba(255,255,255,0.6); border-radius: 6px; padding: 4px 6px;
+    font-size: 8px; font-weight: 600; min-width: 44px;
+  }
+  .swim-avatar { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: white; }
+  .swim-object { background: rgba(255,255,255,0.8); border-radius: 4px; padding: 3px 7px; font-size: 8px; color: #32363a; border: 1px solid rgba(0,0,0,0.1); white-space: nowrap; }
+  .swim-arrow { color: rgba(0,0,0,0.3); font-size: 14px; flex-shrink: 0; }
+  .swim-joule {
+    background: #eaf5ea; border: 1px dashed #4db37e; border-radius: 6px;
+    padding: 4px 8px; font-size: 8px; color: #1a6432; font-weight: 600;
+    text-align: center;
+  }
+
+  .platform-ssc { background: #e8f0fb; }
+  .platform-ec { background: #f3e8fb; }
+  .platform-joule { background: #e8f7ee; border: 1.5px dashed #4db37e; }
+
+  /* ---- OPTION B: Hub & Spoke ---- */
+  .hub-diagram {
+    position: relative; width: 100%; height: 280px;
+  }
+  .hub-center {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    background: linear-gradient(135deg, #256f3a, #4db37e);
+    color: white; border-radius: 50%; width: 72px; height: 72px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 700; text-align: center; z-index: 10;
+    box-shadow: 0 4px 16px rgba(37,111,58,0.4);
+    line-height: 1.2;
+  }
+  .hub-platform {
+    position: absolute;
+    border-radius: 10px; padding: 8px 10px;
+    font-size: 9px; font-weight: 700; text-align: center;
+    min-width: 90px;
+  }
+  .hub-platform.ssc {
+    left: 4px; top: 50%; transform: translateY(-50%);
+    background: #e8f0fb; border: 2px solid #0064d9; color: #0057a3;
+  }
+  .hub-platform.ec {
+    right: 4px; top: 50%; transform: translateY(-50%);
+    background: #f3e8fb; border: 2px solid #a855f7; color: #7800a3;
+  }
+  .hub-persona {
+    position: absolute; font-size: 8px; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+  }
+  .hub-persona .avatar { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: white; }
+  .hub-connector { position: absolute; background: rgba(0,0,0,0.12); height: 2px; }
+  .hub-control {
+    position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%);
+    background: #fff3cd; border: 1.5px solid #fbbf24; border-radius: 6px;
+    padding: 4px 10px; font-size: 8px; color: #92400e; font-weight: 600; white-space: nowrap;
+  }
+
+  /* ---- OPTION C: Timeline/Journey ---- */
+  .journey-container { display: flex; flex-direction: column; gap: 0; }
+  .journey-phase {
+    display: flex; align-items: flex-start; gap: 8px; padding: 6px 0;
+    border-left: 3px solid transparent; padding-left: 10px; position: relative;
+  }
+  .journey-phase::before {
+    content: ''; position: absolute; left: -6px; top: 10px;
+    width: 10px; height: 10px; border-radius: 50%; background: currentColor;
+    border: 2px solid white; box-shadow: 0 0 0 1px currentColor;
+  }
+  .phase-dot { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+  .phase-content { flex: 1; }
+  .phase-name { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
+  .phase-who { font-size: 8px; color: #6a6d70; }
+  .phase-objects { display: flex; gap: 3px; flex-wrap: wrap; margin-top: 3px; }
+  .phase-obj { background: rgba(0,0,0,0.07); border-radius: 3px; padding: 1px 5px; font-size: 7px; color: #32363a; }
+
+  .option-desc {
+    padding: 12px 16px;
+    border-top: 1px solid #f0f0f0;
+    font-size: 12px;
+    color: #32363a;
+    line-height: 1.5;
+  }
+  .option-desc strong { color: #1d2d3e; }
+
+  .selected-badge {
+    display: none;
+    background: #0064d9; color: white;
+    border-radius: 100px; padding: 2px 10px;
+    font-size: 10px; font-weight: 700;
+  }
+  .option-card.selected .selected-badge { display: inline-block; }
+
+  .footer-note {
+    text-align: center; font-size: 12px; color: #6a6d70; margin-top: 8px;
+  }
+  .footer-note strong { color: #0064d9; }
+</style>
+</head>
+<body>
+
+<h1>AI-First Orchestration — Illustration Approaches</h1>
+<p class="subtitle">Three layout concepts for the stakeholder diagram. Click to select your preferred direction.</p>
+
+<div class="options-grid">
+
+  <!-- OPTION A: Swimlane -->
+  <div class="option-card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="option-label">
+      Option A — Swimlane
+      <span class="badge selected-badge">Selected</span>
+    </div>
+    <div class="preview-area">
+      <div class="swimlane-container">
+
+        <div class="swim-platform platform-ssc">
+          <div class="swim-label" style="color:#0057a3;">⬤ Sales &amp; Service Cloud</div>
+          <div class="swim-row">
+            <div class="swim-persona">
+              <div class="swim-avatar" style="background:#0057a3;">T</div>
+              <span>Tom</span>
+            </div>
+            <span class="swim-arrow">→</span>
+            <div class="swim-object">Request</div>
+            <span class="swim-arrow">→</span>
+            <div class="swim-persona">
+              <div class="swim-avatar" style="background:#0057a3;">L</div>
+              <span>Lisa</span>
+            </div>
+            <span class="swim-arrow">→</span>
+            <div class="swim-object">Approval</div>
+          </div>
+        </div>
+
+        <div style="text-align:center; font-size:11px; color:#256f3a; padding: 2px 0;">↕ Joule AI orchestrates ↕</div>
+
+        <div class="swim-platform platform-ec">
+          <div class="swim-label" style="color:#7800a3;">⬤ Engagement Cloud</div>
+          <div class="swim-row">
+            <div class="swim-persona">
+              <div class="swim-avatar" style="background:#7800a3;">R</div>
+              <span>Richard</span>
+            </div>
+            <span class="swim-arrow">→</span>
+            <div class="swim-object">Flow Build</div>
+            <span class="swim-arrow">→</span>
+            <div class="swim-persona">
+              <div class="swim-avatar" style="background:#7800a3;">A</div>
+              <span>Agnes</span>
+            </div>
+            <span class="swim-arrow">→</span>
+            <div class="swim-object">Content</div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; align-items:center; padding: 4px 0; flex-wrap:wrap;">
+          <div class="swim-object" style="background:#fff3cd; border-color:#fbbf24; font-size:9px;">🏛 Control Center: EC enables → SSC activates</div>
+        </div>
+
+        <div style="text-align:center; padding: 4px 0;">
+          <div class="swim-object" style="background:#e8f7ee; border-color:#4db37e; font-size:9px;">✅ Tom activates → End-users experience flow</div>
+        </div>
+
+      </div>
+    </div>
+    <div class="option-desc">
+      <strong>Horizontal swimlanes by platform.</strong> Two colored bands (blue = SSC, purple = EC) with Joule as a bridge layer. Personas and business objects flow left-to-right. Clear ownership per platform. Great for showing "who does what where."
+    </div>
+  </div>
+
+  <!-- OPTION B: Hub & Spoke -->
+  <div class="option-card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="option-label" style="background:#256f3a;">
+      Option B — Hub &amp; Spoke
+      <span class="badge selected-badge">Selected</span>
+    </div>
+    <div class="preview-area">
+      <div class="hub-diagram">
+
+        <!-- SSC platform block left -->
+        <div class="hub-platform ssc" style="top: 20px; left: 2px; width: 100px;">
+          <div>Sales &amp; Service Cloud</div>
+          <div style="display:flex; gap:4px; justify-content:center; margin-top:6px;">
+            <div style="background:#0057a3; color:white; border-radius:50%; width:20px; height:20px; display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:700;">T</div>
+            <div style="background:#0057a3; color:white; border-radius:50%; width:20px; height:20px; display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:700;">L</div>
+          </div>
+          <div style="font-size:7px; color:#6a6d70; margin-top:2px;">Tom · Lisa</div>
+        </div>
+
+        <!-- EC platform block right -->
+        <div class="hub-platform ec" style="top: 20px; right: 2px; width: 100px;">
+          <div>Engagement Cloud</div>
+          <div style="display:flex; gap:4px; justify-content:center; margin-top:6px;">
+            <div style="background:#7800a3; color:white; border-radius:50%; width:20px; height:20px; display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:700;">R</div>
+            <div style="background:#7800a3; color:white; border-radius:50%; width:20px; height:20px; display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:700;">A</div>
+          </div>
+          <div style="font-size:7px; color:#6a6d70; margin-top:2px;">Richard · Agnes</div>
+        </div>
+
+        <!-- Joule center -->
+        <div class="hub-center">
+          <div style="font-size:16px;">🤖</div>
+          <div>Joule AI</div>
+          <div style="font-size:7px; opacity:0.85; margin-top:1px;">Orchestration</div>
+        </div>
+
+        <!-- Connecting lines SVG -->
+        <svg style="position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none;">
+          <line x1="102" y1="55" x2="152" y2="140" stroke="#0064d9" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.6"/>
+          <line x1="202" y1="55" x2="152" y2="140" stroke="#a855f7" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.6"/>
+        </svg>
+
+        <!-- Business objects in middle -->
+        <div style="position:absolute; top: 108px; left: 50%; transform: translateX(-50%); display:flex; flex-direction:column; gap:3px; align-items:center; z-index:5;">
+          <div class="swim-object" style="font-size:8px; white-space:nowrap;">📋 Engagement Brief</div>
+          <div class="swim-object" style="font-size:8px; white-space:nowrap;">🔀 Engagement Flow</div>
+          <div class="swim-object" style="font-size:8px; white-space:nowrap;">✉️ Message Content</div>
+        </div>
+
+        <!-- Control Center bottom -->
+        <div class="hub-control">
+          🏛 Control Center: EC enables ↔ SSC activates
+        </div>
+
+        <!-- Tom end-user at very bottom -->
+        <div style="position:absolute; bottom: 32px; left: 50%; transform: translateX(-50%); font-size:8px; color:#0057a3; font-weight:600; white-space:nowrap;">
+          ✅ Tom activates → customers receive flow
+        </div>
+
+      </div>
+    </div>
+    <div class="option-desc">
+      <strong>Joule as central hub.</strong> Two platform "planets" orbit the Joule AI core. Business objects float in the center. Emphasizes AI as the orchestrator connecting the two worlds. Very visual and impactful for exec presentations.
+    </div>
+  </div>
+
+  <!-- OPTION C: Journey Timeline -->
+  <div class="option-card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="option-label" style="background:#a45e00;">
+      Option C — Journey Timeline
+      <span class="badge selected-badge">Selected</span>
+    </div>
+    <div class="preview-area">
+      <div class="journey-container">
+
+        <div class="journey-phase" style="border-left-color: #0057a3; color: #0057a3;">
+          <div class="phase-dot" style="background: #e8f0fb;">👤</div>
+          <div class="phase-content">
+            <div class="phase-name">1. Request — Sales &amp; Service Cloud</div>
+            <div class="phase-who">Tom → Joule via natural language</div>
+            <div class="phase-objects"><span class="phase-obj">Request</span><span class="phase-obj">Engagement Brief</span></div>
+          </div>
+        </div>
+
+        <div class="journey-phase" style="border-left-color: #256f3a; color: #256f3a;">
+          <div class="phase-dot" style="background: #e8f7ee;">🤖</div>
+          <div class="phase-content">
+            <div class="phase-name">2. Joule AI — Orchestration Layer</div>
+            <div class="phase-who">Search → Match? → Generate Brief</div>
+            <div class="phase-objects"><span class="phase-obj">Flow Match</span><span class="phase-obj">Brief Draft</span></div>
+          </div>
+        </div>
+
+        <div class="journey-phase" style="border-left-color: #0057a3; color: #0057a3;">
+          <div class="phase-dot" style="background: #e8f0fb;">✅</div>
+          <div class="phase-content">
+            <div class="phase-name">3. Approval — Sales &amp; Service Cloud</div>
+            <div class="phase-who">Lisa approves brief</div>
+            <div class="phase-objects"><span class="phase-obj">Approval</span></div>
+          </div>
+        </div>
+
+        <div class="journey-phase" style="border-left-color: #7800a3; color: #7800a3;">
+          <div class="phase-dot" style="background: #f3e8fb;">🔨</div>
+          <div class="phase-content">
+            <div class="phase-name">4. Build — Engagement Cloud</div>
+            <div class="phase-who">Richard builds · Agnes finalizes content</div>
+            <div class="phase-objects"><span class="phase-obj">Flow</span><span class="phase-obj">Content</span></div>
+          </div>
+        </div>
+
+        <div class="journey-phase" style="border-left-color: #fbbf24; color: #92400e;">
+          <div class="phase-dot" style="background: #fff3cd;">🏛</div>
+          <div class="phase-content">
+            <div class="phase-name">5. Control Center — EC enables, SSC activates</div>
+            <div class="phase-who">Both platforms must act</div>
+            <div class="phase-objects"><span class="phase-obj">Enable</span><span class="phase-obj">Activate</span></div>
+          </div>
+        </div>
+
+        <div class="journey-phase" style="border-left-color: #0057a3; color: #0057a3;">
+          <div class="phase-dot" style="background: #e8f0fb;">🚀</div>
+          <div class="phase-content">
+            <div class="phase-name">6. Live — Tom activates for end-users</div>
+            <div class="phase-who">Customers experience the flow</div>
+            <div class="phase-objects"><span class="phase-obj">Live Flow</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <div class="option-desc">
+      <strong>Chronological journey.</strong> Top-to-bottom phases color-coded by platform. Shows the process as a narrative sequence. Best for walking stakeholders through "what happens in what order." Can be interactive (click to expand each step).
+    </div>
+  </div>
+
+</div>
+
+<p class="footer-note">Click an option to select it · You can also mix ideas (e.g., swimlane layout with journey-style interactivity) — just tell me in the terminal</p>
+
+<script>
+function toggleSelect(el) {
+  document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  const choice = el.dataset.choice;
+  const text = el.querySelector('h3, .option-label')?.textContent?.trim() || choice;
+  if (window.__recordEvent) window.__recordEvent('click', choice, text);
+}
+</script>
+
+</body>
+</html>

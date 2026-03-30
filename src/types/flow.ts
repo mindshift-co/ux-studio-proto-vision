@@ -10,7 +10,7 @@ export interface FlowNodeData {
 }
 
 export type FlowNode = Node<FlowNodeData>;
-export type FlowEdge = Edge<{ label?: string }>;
+export type FlowEdge = Edge<{ label?: string; backEdge?: boolean }>;
 
 export type FlowStatus = 'draft' | 'active' | 'paused' | 'completed' | 'archived';
 export type LineOfBusiness = 'Sales' | 'Service' | 'Commerce' | 'Marketing';
@@ -30,6 +30,24 @@ export interface EngagementFlow {
   openRate?: number;
   clickRate?: number;
   conversionRate?: number;
+  walkthroughScenarios?: WalkthroughScenario[];
+}
+
+export interface WalkthroughStep {
+  nodeIds: string[];     // one or more nodes covered by this step
+  actor: string;
+  actorAvatar: string;
+  actorSystem: string;
+  systemColor: string;
+  narrative: string;
+}
+
+export interface WalkthroughScenario {
+  id: string;
+  title: string;
+  subtitle: string;
+  duration: string;
+  steps: WalkthroughStep[];
 }
 
 export interface FlowTemplate {

@@ -25,13 +25,13 @@ export default function DecisionNode({ id, data }: { id: string; data: FlowNodeD
           {data.subtitle && <p className="baseNodeSub">{data.subtitle}</p>}
         </div>
       </div>
-      <Handle type="source" position={Position.Bottom} id="yes" style={{ left: '30%' }} />
-      <Handle type="source" position={Position.Bottom} id="no" style={{ left: '70%' }} />
-      <span className="handleLabel handleLabelYes" style={{ left: 'calc(30% - 6px)' }}>
-        {config.yesLabel || 'Yes'}
-      </span>
-      <span className="handleLabel handleLabelNo" style={{ left: 'calc(70% - 6px)' }}>
+      <Handle type="source" position={Position.Bottom} id="no" style={{ left: '30%' }} />
+      <Handle type="source" position={Position.Bottom} id="yes" style={{ left: '70%' }} />
+      <span className="handleLabel handleLabelNo" style={{ left: 'calc(30% - 6px)' }}>
         {config.noLabel || 'No'}
+      </span>
+      <span className="handleLabel handleLabelYes" style={{ left: 'calc(70% - 6px)' }}>
+        {config.yesLabel || 'Yes'}
       </span>
     </div>
   );

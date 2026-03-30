@@ -24,7 +24,19 @@ export default function PersonaSelector() {
 
       {personas.map((persona, index) => {
         const path = paths.find((p) => p.id === persona.pathId);
-        const nodeCount = path?.nodeIds.length || 0;
+        const allNodeIds = path?.nodeIds || [];
+        // Count only the steps unique to this persona (diverging from shared prefix)
+        const otherPaths = paths.filter((p) => p.id !== persona.pathId);
+        let startIdx = 0;
+        if (otherPaths.length > 0) {
+          for (let i = 0; i < allNodeIds.length; i++) {
+            const sharedByAll = otherPaths.every((p) => p.nodeIds.includes(allNodeIds[i]));
+            if (!sharedByAll) { startIdx = i; break; }
+            startIdx = i + 1;
+          }
+          startIdx = Math.min(startIdx, allNodeIds.length - 1);
+        }
+        const nodeCount = allNodeIds.length - startIdx;
         const color = avatarColors[index % avatarColors.length];
 
         return (

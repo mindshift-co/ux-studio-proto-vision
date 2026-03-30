@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Map — AI-First Orchestration</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: '72', Arial, Helvetica, sans-serif;
+    background: #1a1f2e;
+    color: #e8ecf0;
+    padding: 28px;
+    min-height: 100vh;
+  }
+
+  h1 { font-size: 18px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+  .meta { font-size: 12px; color: #8892a4; margin-bottom: 24px; }
+
+  /* ============================================
+     MAIN DIAGRAM LAYOUT
+  ============================================ */
+  .diagram {
+    display: grid;
+    grid-template-columns: 1fr 200px 1fr;
+    grid-template-rows: auto auto auto;
+    gap: 0;
+    position: relative;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  /* ---- Platform panels ---- */
+  .platform {
+    border-radius: 14px;
+    padding: 20px;
+    position: relative;
+  }
+
+  .platform-ssc {
+    background: rgba(0, 87, 163, 0.12);
+    border: 1.5px solid rgba(0, 87, 163, 0.4);
+    grid-column: 1;
+    grid-row: 1 / 4;
+    margin-right: -1px;
+    border-radius: 14px 0 0 14px;
+  }
+
+  .platform-ec {
+    background: rgba(120, 0, 163, 0.12);
+    border: 1.5px solid rgba(120, 0, 163, 0.4);
+    grid-column: 3;
+    grid-row: 1 / 4;
+    margin-left: -1px;
+    border-radius: 0 14px 14px 0;
+  }
+
+  .platform-header {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .platform-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .platform-name { font-size: 13px; font-weight: 700; letter-spacing: 0.3px; }
+  .platform-sub { font-size: 10px; color: #8892a4; }
+
+  /* ---- Joule center column ---- */
+  .joule-col {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 10;
+    padding: 0 10px;
+  }
+
+  .joule-core {
+    background: linear-gradient(160deg, #1a6432, #256f3a);
+    border: 2px solid #4db37e;
+    border-radius: 16px;
+    padding: 16px 14px;
+    text-align: center;
+    width: 100%;
+    box-shadow: 0 0 40px rgba(77,179,126,0.25), 0 0 80px rgba(77,179,126,0.08);
+    position: relative;
+  }
+  .joule-icon { font-size: 28px; margin-bottom: 4px; }
+  .joule-name { font-size: 13px; font-weight: 700; color: #fff; }
+  .joule-role { font-size: 9px; color: #a8d8b8; letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+
+  .joule-capability {
+    background: rgba(77,179,126,0.15);
+    border: 1px solid rgba(77,179,126,0.3);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 9px;
+    color: #a8d8b8;
+    margin-top: 6px;
+    text-align: left;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .joule-capability::before { content: '›'; color: #4db37e; font-weight: 700; }
+
+  /* ---- Connector lines ---- */
+  .connector-svg {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  /* ---- Personas ---- */
+  .persona-group { margin-bottom: 16px; }
+  .persona-group-label {
+    font-size: 9px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; color: #8892a4; margin-bottom: 8px;
+  }
+
+  .persona {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 9px 11px;
+    margin-bottom: 6px;
+    cursor: default;
+    transition: background 0.15s;
+    position: relative;
+  }
+  .persona:hover { background: rgba(255,255,255,0.09); }
+  .persona-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: white;
+    flex-shrink: 0;
+  }
+  .persona-info { flex: 1; min-width: 0; }
+  .persona-name { font-size: 12px; font-weight: 600; color: #fff; }
+  .persona-role { font-size: 10px; color: #8892a4; margin-top: 1px; }
+  .persona-action {
+    font-size: 9px;
+    border-radius: 4px;
+    padding: 2px 7px;
+    margin-top: 4px;
+    display: inline-block;
+    font-weight: 600;
+  }
+
+  /* ---- Business Objects ---- */
+  .objects-section { margin-top: 16px; }
+  .objects-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #8892a4; margin-bottom: 8px; }
+  .objects-list { display: flex; flex-direction: column; gap: 5px; }
+  .biz-object {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 7px;
+    padding: 7px 10px;
+    display: flex; align-items: center; gap: 7px;
+    font-size: 11px;
+  }
+  .biz-object-icon { font-size: 14px; }
+  .biz-object-name { font-weight: 600; color: #e8ecf0; }
+  .biz-object-desc { font-size: 9px; color: #8892a4; margin-top: 1px; }
+
+  /* ---- Control Center ---- */
+  .control-center {
+    grid-column: 2;
+    background: rgba(251,191,36,0.08);
+    border: 1.5px solid rgba(251,191,36,0.4);
+    border-radius: 10px;
+    padding: 12px 14px;
+    text-align: center;
+    margin-top: 16px;
+    width: 100%;
+  }
+  .cc-title { font-size: 10px; font-weight: 700; color: #fbbf24; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 6px; }
+  .cc-step {
+    font-size: 9px; color: #e8c97e;
+    background: rgba(251,191,36,0.08);
+    border-radius: 5px; padding: 4px 7px; margin-bottom: 3px;
+    text-align: left; display: flex; align-items: center; gap: 4px;
+  }
+  .cc-arrow { font-size: 8px; color: #fbbf24; font-weight: 700; }
+
+  /* ---- End-user band ---- */
+  .end-user-band {
+    grid-column: 1 / 4;
+    background: rgba(0,87,163,0.06);
+    border: 1px dashed rgba(0,87,163,0.25);
+    border-radius: 10px;
+    padding: 10px 20px;
+    display: flex; align-items: center; gap: 14px;
+    margin-top: 16px;
+  }
+  .eu-avatar { width: 28px; height: 28px; border-radius: 50%; background: #0057a3; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:white; flex-shrink:0; }
+  .eu-text { font-size: 11px; color: #8892a4; }
+  .eu-text strong { color: #6eb3f7; }
+
+  /* ---- Legend ---- */
+  .legend {
+    display: flex; gap: 20px; flex-wrap: wrap;
+    margin-top: 20px;
+    max-width: 960px; margin-left: auto; margin-right: auto;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #8892a4; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .legend-line { width: 20px; height: 2px; border-top: 2px dashed; }
+
+  /* ---- Interaction arrows overlay ---- */
+  .flow-arrows {
+    position: absolute;
+    width: 100%; height: 100%;
+    top: 0; left: 0;
+    pointer-events: none;
+  }
+
+</style>
+</head>
+<body>
+
+<h1>AI-First Orchestration — System Map</h1>
+<p class="meta">How SAP Sales &amp; Service Cloud and Engagement Cloud connect via Joule to deliver cross-platform engagement flows</p>
+
+<div class="diagram" style="position:relative;">
+
+  <!-- === LEFT: Sales & Service Cloud === -->
+  <div class="platform platform-ssc">
+    <div class="platform-header">
+      <div class="platform-dot" style="background:#0057a3;"></div>
+      <div>
+        <div class="platform-name" style="color:#6eb3f7;">Sales &amp; Service Cloud</div>
+        <div class="platform-sub">Initiates &amp; Activates</div>
+      </div>
+    </div>
+
+    <div class="persona-group">
+      <div class="persona-group-label">Personas</div>
+
+      <div class="persona">
+        <div class="persona-avatar" style="background:#0057a3;">T</div>
+        <div class="persona-info">
+          <div class="persona-name">Tom</div>
+          <div class="persona-role">Sales Rep</div>
+          <span class="persona-action" style="background:rgba(0,87,163,0.3); color:#6eb3f7;">Requests · Activates flow</span>
+        </div>
+      </div>
+
+      <div class="persona">
+        <div class="persona-avatar" style="background:#1a4f8c;">L</div>
+        <div class="persona-info">
+          <div class="persona-name">Lisa</div>
+          <div class="persona-role">Sales Manager</div>
+          <span class="persona-action" style="background:rgba(0,87,163,0.3); color:#6eb3f7;">Approves brief · Final gate</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="objects-section">
+      <div class="objects-label">Business Objects</div>
+      <div class="objects-list">
+        <div class="biz-object">
+          <span class="biz-object-icon">💬</span>
+          <div>
+            <div class="biz-object-name">NL Request</div>
+            <div class="biz-object-desc">Natural language via Joule</div>
+          </div>
+        </div>
+        <div class="biz-object">
+          <span class="biz-object-icon">📋</span>
+          <div>
+            <div class="biz-object-name">Engagement Brief</div>
+            <div class="biz-object-desc">Audience, goal, channel</div>
+          </div>
+        </div>
+        <div class="biz-object">
+          <span class="biz-object-icon">✅</span>
+          <div>
+            <div class="biz-object-name">Approval</div>
+            <div class="biz-object-desc">Manager sign-off</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- === CENTER: Joule AI === -->
+  <div class="joule-col">
+    <div class="joule-core">
+      <div class="joule-icon">✦</div>
+      <div class="joule-name">Joule AI</div>
+      <div class="joule-role">Orchestration Layer</div>
+
+      <div style="margin-top:12px; display:flex; flex-direction:column; gap:4px;">
+        <div class="joule-capability">Search existing flows</div>
+        <div class="joule-capability">Draft engagement brief</div>
+        <div class="joule-capability">Generate flow structure</div>
+        <div class="joule-capability">Route between platforms</div>
+      </div>
+    </div>
+
+    <div class="control-center">
+      <div class="cc-title">🏛 Control Center</div>
+      <div class="cc-step"><span class="cc-arrow">EC →</span> Enables flow for SSC</div>
+      <div class="cc-step"><span class="cc-arrow">SSC →</span> Activates for end-users</div>
+      <div style="font-size:8px; color:#8892a4; margin-top:4px;">Both required before go-live</div>
+    </div>
+  </div>
+
+  <!-- === RIGHT: Engagement Cloud === -->
+  <div class="platform platform-ec">
+    <div class="platform-header">
+      <div class="platform-dot" style="background:#7800a3;"></div>
+      <div>
+        <div class="platform-name" style="color:#c084e8;">Engagement Cloud</div>
+        <div class="platform-sub">Builds &amp; Enables</div>
+      </div>
+    </div>
+
+    <div class="persona-group">
+      <div class="persona-group-label">Personas</div>
+
+      <div class="persona">
+        <div class="persona-avatar" style="background:#7800a3;">R</div>
+        <div class="persona-info">
+          <div class="persona-name">Richard</div>
+          <div class="persona-role">Marketing Manager</div>
+          <span class="persona-action" style="background:rgba(120,0,163,0.3); color:#c084e8;">Reviews flow · Approves</span>
+        </div>
+      </div>
+
+      <div class="persona">
+        <div class="persona-avatar" style="background:#5b0080;">A</div>
+        <div class="persona-info">
+          <div class="persona-name">Agnes</div>
+          <div class="persona-role">Content Editor</div>
+          <span class="persona-action" style="background:rgba(120,0,163,0.3); color:#c084e8;">Finalizes message content</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="objects-section">
+      <div class="objects-label">Business Objects</div>
+      <div class="objects-list">
+        <div class="biz-object">
+          <span class="biz-object-icon">🔀</span>
+          <div>
+            <div class="biz-object-name">Engagement Flow</div>
+            <div class="biz-object-desc">Nodes, timing, channels</div>
+          </div>
+        </div>
+        <div class="biz-object">
+          <span class="biz-object-icon">✉️</span>
+          <div>
+            <div class="biz-object-name">Message Content</div>
+            <div class="biz-object-desc">Email, SMS copy per channel</div>
+          </div>
+        </div>
+        <div class="biz-object">
+          <span class="biz-object-icon">⚙️</span>
+          <div>
+            <div class="biz-object-name">Flow Configuration</div>
+            <div class="biz-object-desc">Enabled for SSC via CC</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SVG connector lines between platforms and Joule -->
+  <svg style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:6;" overflow="visible">
+    <!-- SSC → Joule -->
+    <line x1="34%" y1="28%" x2="44%" y2="28%" stroke="rgba(0,87,163,0.5)" stroke-width="1.5" stroke-dasharray="5,4"/>
+    <line x1="34%" y1="42%" x2="44%" y2="40%" stroke="rgba(0,87,163,0.5)" stroke-width="1.5" stroke-dasharray="5,4"/>
+    <!-- EC → Joule -->
+    <line x1="66%" y1="28%" x2="56%" y2="28%" stroke="rgba(120,0,163,0.5)" stroke-width="1.5" stroke-dasharray="5,4"/>
+    <line x1="66%" y1="42%" x2="56%" y2="40%" stroke="rgba(120,0,163,0.5)" stroke-width="1.5" stroke-dasharray="5,4"/>
+    <!-- Joule glow ring suggestion -->
+    <circle cx="50%" cy="30%" r="6%" fill="none" stroke="rgba(77,179,126,0.08)" stroke-width="8"/>
+  </svg>
+
+</div>
+
+<!-- End-user band -->
+<div style="max-width:960px; margin: 12px auto 0;">
+  <div class="end-user-band">
+    <div class="eu-avatar">T</div>
+    <div class="eu-text">
+      <strong>Tom (end-user activation)</strong> — After EC enables the flow in Control Center and SSC activates it, Tom can push the flow live for customers. Both platform gates must be cleared before this step is possible.
+    </div>
+  </div>
+</div>
+
+<div class="legend" style="max-width:960px;">
+  <div class="legend-item"><div class="legend-dot" style="background:#0057a3;"></div> Sales &amp; Service Cloud</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#7800a3;"></div> Engagement Cloud</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#4db37e;"></div> Joule AI (Orchestration)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#fbbf24;"></div> Control Center (dual gate)</div>
+  <div class="legend-item"><div class="legend-line" style="border-color: rgba(0,87,163,0.5);"></div> Data / task flow (dashed = async)</div>
+</div>
+
+<script>
+// Allow clicking on personas to highlight them
+document.querySelectorAll('.persona').forEach(p => {
+  p.addEventListener('click', function() {
+    document.querySelectorAll('.persona').forEach(x => x.style.background = '');
+    this.style.background = 'rgba(255,255,255,0.13)';
+    if (window.__recordEvent) window.__recordEvent('click', this.querySelector('.persona-name').textContent, 'persona-highlight');
+  });
+});
+</script>
+
+</body>
+</html>

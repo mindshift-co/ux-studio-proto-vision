@@ -11,6 +11,7 @@ export default function SimulationPanel() {
   const activePersonaId = useSimulationStore((s) => s.activePersonaId);
   const personas = useSimulationStore((s) => s.personas);
   const activePath = useSimulationStore((s) => s.activePath);
+  const startStepIndex = useSimulationStore((s) => s.startStepIndex);
   const resetSimulation = useSimulationStore((s) => s.resetSimulation);
 
   const persona = personas.find((p) => p.id === activePersonaId);
@@ -31,7 +32,7 @@ export default function SimulationPanel() {
               <div className="simPersonaBadgeInfo">
                 <div className="simPersonaBadgeName">{persona.name}</div>
                 <div className="simPersonaBadgePath">
-                  {activePath?.nodeIds.length} steps &middot; {activePath?.branchChoices.length} decision{activePath?.branchChoices.length !== 1 ? 's' : ''}
+                  {(activePath?.nodeIds.length ?? 0) - startStepIndex} steps &middot; {activePath?.branchChoices.length} decision{activePath?.branchChoices.length !== 1 ? 's' : ''}
                 </div>
               </div>
             </div>

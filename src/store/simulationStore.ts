@@ -28,6 +28,7 @@ interface SimulationStoreState {
   activePersonaId: string | null;
   activePath: FlowPath | null;
   currentStepIndex: number;
+  startStepIndex: number;
   status: SimulationStatus;
   stepExplanation: StepExplanation | null;
   coverage: PathCoverage[];
@@ -113,6 +114,7 @@ export const useSimulationStore = create<SimulationStoreState>((set, get) => ({
   activePersonaId: null,
   activePath: null,
   currentStepIndex: 0,
+  startStepIndex: 0,
   status: 'idle',
   stepExplanation: null,
   coverage: [],
@@ -126,7 +128,7 @@ export const useSimulationStore = create<SimulationStoreState>((set, get) => ({
       validated: false,
       validatedNodeIds: [],
     }));
-    set({ flowId, nodes, edges, paths, personas, coverage, status: 'idle', activePersonaId: null, activePath: null, currentStepIndex: 0, stepExplanation: null, activeChannel: null });
+    set({ flowId, nodes, edges, paths, personas, coverage, status: 'idle', activePersonaId: null, activePath: null, currentStepIndex: 0, startStepIndex: 0, stepExplanation: null, activeChannel: null });
   },
 
   selectPersona: (id) => {
@@ -135,14 +137,16 @@ export const useSimulationStore = create<SimulationStoreState>((set, get) => ({
     if (!persona) return;
     const path = paths.find((p) => p.id === persona.pathId);
     if (!path) return;
-    const firstNodeId = path.nodeIds[0];
-    const firstNode = nodes.find((n) => n.id === firstNodeId);
+
+    const startIndex = 0;
+    const startNode = nodes.find((n) => n.id === path.nodeIds[0]);
     set({
       activePersonaId: id,
       activePath: path,
-      currentStepIndex: 0,
+      currentStepIndex: startIndex,
+      startStepIndex: startIndex,
       status: 'running',
-      stepExplanation: firstNode ? buildExplanation(firstNode, path, 0) : null,
+      stepExplanation: startNode ? buildExplanation(startNode, path, startIndex) : null,
       activeChannel: null,
     });
   },
@@ -162,8 +166,8 @@ export const useSimulationStore = create<SimulationStoreState>((set, get) => ({
   },
 
   prevStep: () => {
-    const { activePath, currentStepIndex, nodes } = get();
-    if (!activePath || currentStepIndex <= 0) return;
+    const { activePath, currentStepIndex, startStepIndex, nodes } = get();
+    if (!activePath || currentStepIndex <= startStepIndex) return;
     const prevIndex = currentStepIndex - 1;
     const nodeId = activePath.nodeIds[prevIndex];
     const node = nodes.find((n) => n.id === nodeId);
@@ -188,6 +192,7 @@ export const useSimulationStore = create<SimulationStoreState>((set, get) => ({
       activePersonaId: null,
       activePath: null,
       currentStepIndex: 0,
+      startStepIndex: 0,
       stepExplanation: null,
     });
   },

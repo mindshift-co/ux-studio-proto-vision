@@ -4,6 +4,7 @@ import './StepControls.css';
 
 export default function StepControls() {
   const currentStepIndex = useSimulationStore((s) => s.currentStepIndex);
+  const startStepIndex = useSimulationStore((s) => s.startStepIndex);
   const activePath = useSimulationStore((s) => s.activePath);
   const nextStep = useSimulationStore((s) => s.nextStep);
   const prevStep = useSimulationStore((s) => s.prevStep);
@@ -12,8 +13,10 @@ export default function StepControls() {
   if (!activePath) return null;
 
   const total = activePath.nodeIds.length;
-  const isFirst = currentStepIndex === 0;
+  const isFirst = currentStepIndex <= startStepIndex;
   const isLast = currentStepIndex === total - 1;
+  const relativeStep = currentStepIndex - startStepIndex + 1;
+  const relativeTotal = total - startStepIndex;
 
   return (
     <div className="stepControls">
@@ -25,7 +28,7 @@ export default function StepControls() {
       >
         Prev
       </Button>
-      <span className="stepCounter">Step {currentStepIndex + 1} of {total}</span>
+      <span className="stepCounter">Step {relativeStep} of {relativeTotal}</span>
       {isLast ? (
         <Button
           design="Emphasized"

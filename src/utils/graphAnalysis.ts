@@ -13,9 +13,11 @@ export function discoverPaths(nodes: FlowNode[], edges: FlowEdge[]): FlowPath[] 
   const trigger = nodes.find((n) => n.data.type === 'trigger');
   if (!trigger) return [];
 
+  // Exclude back-edges to prevent infinite loops on cycle edges
+  const forwardEdges = edges.filter((e) => !(e.data as any)?.backEdge);
+
   const edgesBySource = new Map<string, FlowEdge[]>();
-  for (const edge of edges) {
-    const key = edge.sourceHandle ? `${edge.source}::${edge.sourceHandle}` : edge.source;
+  for (const edge of forwardEdges) {
     const list = edgesBySource.get(edge.source) || [];
     list.push(edge);
     edgesBySource.set(edge.source, list);
@@ -29,7 +31,10 @@ export function discoverPaths(nodes: FlowNode[], edges: FlowEdge[]): FlowPath[] 
     pathNodes: string[],
     pathEdges: string[],
     choices: BranchChoice[],
+    visited: Set<string>,
   ) {
+    if (visited.has(nodeId)) return; // cycle guard
+    visited.add(nodeId);
     pathNodes.push(nodeId);
     const node = nodes.find((n) => n.id === nodeId);
 
@@ -62,6 +67,7 @@ export function discoverPaths(nodes: FlowNode[], edges: FlowEdge[]): FlowPath[] 
             label: config.yesLabel || 'Yes',
             reason: `Condition "${config.condition}" is true`,
           }],
+          new Set(visited),
         );
       }
       if (noEdge) {
@@ -75,6 +81,7 @@ export function discoverPaths(nodes: FlowNode[], edges: FlowEdge[]): FlowPath[] 
             label: config.noLabel || 'No',
             reason: `Condition "${config.condition}" is false`,
           }],
+          new Set(visited),
         );
       }
       return;
@@ -87,21 +94,27 @@ export function discoverPaths(nodes: FlowNode[], edges: FlowEdge[]): FlowPath[] 
         [...pathNodes],
         [...pathEdges, edge.id],
         [...choices],
+        new Set(visited),
       );
     }
   }
 
-  dfs(trigger.id, [], [], []);
-  return paths;
+  dfs(trigger.id, [], [], [], new Set());
+
+  // Exclude internal rejection/fallback paths that aren't meaningful simulation scenarios
+  // (e.g. the "Brief Declined" dead-end when Lisa rejects the initial request)
+  const excludedEndNodes = new Set(['afo-end-2']);
+  return paths.filter((p) => !p.nodeIds.some((id) => excludedEndNodes.has(id)));
 }
 
 /* ── Persona generation (deterministic) ─────────────────── */
 
 const personaProfiles: { name: string; description: string; avatar: string }[] = [
-  { name: 'Sarah — Engaged Buyer', description: 'An enthusiastic customer who opens every email and engages with all communications.', avatar: 'SB' },
-  { name: 'Marcus — Silent Recipient', description: 'A customer who rarely opens emails, triggering re-engagement paths.', avatar: 'MR' },
-  { name: 'Aisha — Multi-Channel User', description: 'Prefers receiving messages across multiple channels simultaneously.', avatar: 'AU' },
-  { name: 'Leo — Quick Responder', description: 'Responds immediately to triggers, fast-tracking through wait periods.', avatar: 'LR' },
+  { name: 'Tom — Sales Rep', description: 'Sales rep who triggered the request via Joule. Walks the quick-win path where an existing flow is found and activated immediately.', avatar: 'TR' },
+  { name: 'Richard — Marketing Manager', description: 'Marketing manager who receives the AI-generated flow draft, reviews and approves it, and drives the full journey through to Lisa\'s final approval and Tom\'s activation.', avatar: 'RM' },
+  { name: 'Lisa — Sales Manager', description: 'Sales manager who reviews the completed flow but requests changes, sending it back to Richard for revision before activation.', avatar: 'SM' },
+  { name: 'Agnes — Content Editor', description: 'Content editor who finalizes AI-drafted message content. Represents the revision path where Richard sends the flow back for rework.', avatar: 'CE' },
+  { name: 'Lisa — Sales Manager', description: 'Sales manager who rejected the initial engagement request. Tom can revise and resubmit.', avatar: 'LS' },
 ];
 
 export function generatePersonas(paths: FlowPath[], nodes: FlowNode[]): TestPersona[] {

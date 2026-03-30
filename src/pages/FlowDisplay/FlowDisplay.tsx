@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   DynamicPage,
@@ -6,6 +7,8 @@ import {
   Breadcrumbs,
   BreadcrumbsItem,
   Button,
+  Toolbar,
+  ToolbarButton,
   Card,
   CardHeader,
   Icon,
@@ -24,8 +27,8 @@ import '@ui5/webcomponents-icons/dist/simulate.js';
 import '@ui5/webcomponents-icons/dist/pause.js';
 import '@ui5/webcomponents-icons/dist/play.js';
 import { useAppStore } from '@/store/appStore';
-import type { FlowNode, FlowEdge } from '@/types/flow';
-import type { FlowNodeType } from '@/types/node';
+import type { FlowNode, FlowEdge, WalkthroughScenario, WalkthroughStep } from '@/types/flow';
+import type { FlowNodeType, DecisionNodeConfig } from '@/types/node';
 import './FlowDisplay.css';
 
 // ── Icon mapping ──────────────────────────────────────────────────────────────
@@ -59,7 +62,8 @@ const STATUS_STATE: Record<string, 'Positive' | 'Critical' | 'None' | 'Informati
 
 // ── Tree-walk helpers ─────────────────────────────────────────────────────────
 
-/** Returns node IDs reachable from `startId` following edges, stopping at `stopId` (exclusive). */
+/** Returns node IDs reachable from `startId` following edges, stopping at `stopId` (exclusive).
+ *  Uses BFS to collect all nodes in topological order, respecting the stop boundary. */
 function collectBranch(
   startId: string,
   stopId: string,
@@ -68,14 +72,22 @@ function collectBranch(
   visited = new Set<string>(),
 ): string[] {
   const ids: string[] = [];
-  let current = startId;
-  while (current && current !== stopId && !visited.has(current)) {
-    visited.add(current);
-    ids.push(current);
-    const outgoing = edgeMap.get(current) ?? [];
-    if (outgoing.length === 0) break;
-    // Follow the first outgoing edge (linear or single path within a branch)
-    current = outgoing[0].target;
+  // BFS in topological order
+  const queue: string[] = [startId];
+  const seen = new Set<string>(visited);
+  while (queue.length > 0) {
+    const cur = queue.shift()!;
+    if (!cur || cur === stopId || seen.has(cur)) continue;
+    seen.add(cur);
+    ids.push(cur);
+    const outgoing = edgeMap.get(cur) ?? [];
+    // Add yes edge first, then no edge, then any unlabelled edges — preserves visual order
+    const yesEdge = outgoing.find((e) => e.sourceHandle === 'yes');
+    const noEdge = outgoing.find((e) => e.sourceHandle === 'no');
+    const others = outgoing.filter((e) => e.sourceHandle !== 'yes' && e.sourceHandle !== 'no');
+    for (const e of [...others, ...(noEdge ? [noEdge] : []), ...(yesEdge ? [yesEdge] : [])]) {
+      if (!seen.has(e.target) && e.target !== stopId) queue.push(e.target);
+    }
   }
   return ids;
 }
@@ -87,24 +99,27 @@ function findMergeNode(
   nodeMap: Map<string, FlowNode>,
   edgeMap: Map<string, FlowEdge[]>,
 ): string | null {
+  // Collect ALL nodes reachable from yesStart
   const yesReachable = new Set<string>();
-  let cur: string | null = yesStart;
-  const maxSteps = nodeMap.size + 1;
-  let steps = 0;
-  while (cur && steps < maxSteps) {
+  const yesQueue = [yesStart];
+  const yesSeen = new Set<string>();
+  while (yesQueue.length > 0) {
+    const cur = yesQueue.shift()!;
+    if (!cur || yesSeen.has(cur)) continue;
+    yesSeen.add(cur);
     yesReachable.add(cur);
-    const next: string | null = edgeMap.get(cur)?.[0]?.target ?? null;
-    cur = next;
-    steps++;
+    for (const e of edgeMap.get(cur) ?? []) yesQueue.push(e.target);
   }
 
-  cur = noStart;
-  steps = 0;
-  while (cur && steps < maxSteps) {
+  // BFS from noStart; return first node also in yesReachable
+  const noQueue = [noStart];
+  const noSeen = new Set<string>();
+  while (noQueue.length > 0) {
+    const cur = noQueue.shift()!;
+    if (!cur || noSeen.has(cur)) continue;
+    noSeen.add(cur);
     if (yesReachable.has(cur)) return cur;
-    const next: string | null = edgeMap.get(cur)?.[0]?.target ?? null;
-    cur = next;
-    steps++;
+    for (const e of edgeMap.get(cur) ?? []) noQueue.push(e.target);
   }
   return null;
 }
@@ -116,9 +131,11 @@ interface StepListProps {
   nodeMap: Map<string, FlowNode>;
   edgeMap: Map<string, FlowEdge[]>;
   depth?: number;
+  branchChoices: Record<string, 'yes' | 'no'>;
+  onToggle: (decisionId: string, branch: 'yes' | 'no') => void;
 }
 
-function StepList({ nodeIds, nodeMap, edgeMap, depth = 0 }: StepListProps) {
+function StepList({ nodeIds, nodeMap, edgeMap, depth = 0, branchChoices, onToggle }: StepListProps) {
   const items: React.ReactNode[] = [];
   let i = 0;
 
@@ -135,17 +152,22 @@ function StepList({ nodeIds, nodeMap, edgeMap, depth = 0 }: StepListProps) {
 
     if (isDecision) {
       const outgoing: FlowEdge[] = edgeMap.get(id) ?? [];
-      const yesEdge = outgoing.find((e: FlowEdge) => e.sourceHandle === 'yes' || e.data?.label === 'Yes');
-      const noEdge = outgoing.find((e: FlowEdge) => e.sourceHandle === 'no' || e.data?.label === 'No');
+      const yesEdge = outgoing.find((e: FlowEdge) => e.sourceHandle === 'yes');
+      const noEdge = outgoing.find((e: FlowEdge) => e.sourceHandle === 'no');
       const yesStart = yesEdge?.target;
       const noStart = noEdge?.target;
+
+      const config = node.data.config as DecisionNodeConfig;
+      const yesLabel = yesEdge?.data?.label || config.yesLabel || 'Yes';
+      const noLabel = noEdge?.data?.label || config.noLabel || 'No';
 
       const mergeId = yesStart && noStart
         ? findMergeNode(yesStart, noStart, nodeMap, edgeMap)
         : null;
 
-      const yesIds = yesStart ? collectBranch(yesStart, mergeId ?? '', nodeMap, edgeMap) : [];
-      const noIds = noStart ? collectBranch(noStart, mergeId ?? '', nodeMap, edgeMap) : [];
+      const chosen = branchChoices[id] ?? 'yes';
+      const chosenStart = chosen === 'yes' ? yesStart : noStart;
+      const chosenIds = chosenStart ? collectBranch(chosenStart, mergeId ?? '', nodeMap, edgeMap) : [];
 
       items.push(
         <div key={id} className="stepItem">
@@ -160,26 +182,36 @@ function StepList({ nodeIds, nodeMap, edgeMap, depth = 0 }: StepListProps) {
             </div>
             <span className={`stepBadge stepBadge--${nodeType}`}>{typeLabel}</span>
           </div>
-          <div className="stepBranches">
-            <div className="stepBranch stepBranch--yes">
-              <div className="stepBranchLabel">
-                <span className="stepBranchTag stepBranchTag--yes">Yes</span>
-              </div>
-              {yesIds.length > 0
-                ? <StepList nodeIds={yesIds} nodeMap={nodeMap} edgeMap={edgeMap} depth={depth + 1} />
-                : <div className="stepBranchEmpty">—</div>
-              }
-            </div>
-            <div className="stepBranch stepBranch--no">
-              <div className="stepBranchLabel">
-                <span className="stepBranchTag stepBranchTag--no">No</span>
-              </div>
-              {noIds.length > 0
-                ? <StepList nodeIds={noIds} nodeMap={nodeMap} edgeMap={edgeMap} depth={depth + 1} />
-                : <div className="stepBranchEmpty">—</div>
-              }
-            </div>
+          {/* Toggle pills */}
+          <div className="stepDecisionToggle">
+            <button
+              className={`stepDecisionBtn stepDecisionBtn--yes${chosen === 'yes' ? ' active' : ''}`}
+              onClick={() => onToggle(id, 'yes')}
+            >
+              {chosen === 'yes' && <span className="stepDecisionDot" />}
+              {yesLabel}
+            </button>
+            <button
+              className={`stepDecisionBtn stepDecisionBtn--no${chosen === 'no' ? ' active' : ''}`}
+              onClick={() => onToggle(id, 'no')}
+            >
+              {chosen === 'no' && <span className="stepDecisionDot" />}
+              {noLabel}
+            </button>
           </div>
+          {/* Inline branch — only the chosen path */}
+          {chosenIds.length > 0 && (
+            <div className={`stepBranchInline stepBranchInline--${chosen}`}>
+              <StepList
+                nodeIds={chosenIds}
+                nodeMap={nodeMap}
+                edgeMap={edgeMap}
+                depth={depth + 1}
+                branchChoices={branchChoices}
+                onToggle={onToggle}
+              />
+            </div>
+          )}
         </div>
       );
 
@@ -213,6 +245,171 @@ function StepList({ nodeIds, nodeMap, edgeMap, depth = 0 }: StepListProps) {
   return <div className={`stepList${depth > 0 ? ' stepList--nested' : ''}`}>{items}</div>;
 }
 
+// ── Flow Steps wrapper (owns branchChoices state) ──────────────────────────────
+
+interface FlowStepsProps {
+  nodeIds: string[];
+  nodeMap: Map<string, FlowNode>;
+  edgeMap: Map<string, FlowEdge[]>;
+}
+
+function FlowSteps({ nodeIds, nodeMap, edgeMap }: FlowStepsProps) {
+  const [branchChoices, setBranchChoices] = useState<Record<string, 'yes' | 'no'>>({});
+
+  function handleToggle(decisionId: string, branch: 'yes' | 'no') {
+    setBranchChoices((prev) => ({ ...prev, [decisionId]: branch }));
+  }
+
+  return (
+    <StepList
+      nodeIds={nodeIds}
+      nodeMap={nodeMap}
+      edgeMap={edgeMap}
+      branchChoices={branchChoices}
+      onToggle={handleToggle}
+    />
+  );
+}
+
+// ── Walkthrough component ───────────────────────────────────────────────────────
+
+const nodeTypeColors: Partial<Record<FlowNodeType, string>> = {
+  trigger: '#0057a3',
+  sendMessage: '#0070f2',
+  decision: '#a45e00',
+  wait: '#5c5c5c',
+  aiAssistant: '#7800a3',
+  performAction: '#256f3a',
+  end: '#bb0000',
+};
+
+interface WalkthroughProps {
+  scenarios: WalkthroughScenario[];
+  nodeMap: Map<string, FlowNode>;
+}
+
+function Walkthrough({ scenarios, nodeMap }: WalkthroughProps) {
+  const [activeScenarioId, setActiveScenarioId] = useState<string | null>(null);
+  const [stepIndex, setStepIndex] = useState(0);
+
+  const activeScenario = scenarios.find((s) => s.id === activeScenarioId);
+  const currentStep: WalkthroughStep | undefined = activeScenario?.steps[stepIndex];
+  const currentNode = currentStep ? nodeMap.get(currentStep.nodeIds[0]) : null;
+
+  function startScenario(id: string) {
+    setActiveScenarioId(id);
+    setStepIndex(0);
+  }
+
+  function exitScenario() {
+    setActiveScenarioId(null);
+    setStepIndex(0);
+  }
+
+  if (!activeScenario) {
+    // ── Scenario selector: 2 large cards ──────────────────────────────
+    return (
+      <div className="wtScenarios">
+        {scenarios.map((s) => (
+          <div key={s.id} className="wtScenarioCard" style={{ '--wt-accent': s.steps[0]?.systemColor ?? '#5c5c5c' } as React.CSSProperties}>
+            <div className="wtScenarioTop">
+              <div className="wtScenarioTitle">{s.title}</div>
+              <span className="wtDurationBadge">{s.duration}</span>
+            </div>
+            <p className="wtDescription">{s.subtitle}</p>
+            <div className="wtScenarioFooter">
+              <span className="wtStepCount">{s.steps.length} steps</span>
+              <Button design="Emphasized" onClick={() => startScenario(s.id)}>
+                Start Walkthrough
+              </Button>
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  // ── Step player ────────────────────────────────────────────────────────
+  const total = activeScenario.steps.length;
+  const isFirst = stepIndex === 0;
+  const isLast = stepIndex === total - 1;
+  const accentColor = currentStep?.systemColor ?? '#5c5c5c';
+
+  return (
+    <div className="wtPlayer">
+      {/* Header row */}
+      <div className="wtPlayerStepHeader">
+        <button className="wtBackBtn" onClick={exitScenario}>
+          <Icon name="navigation-left-arrow" style={{ fontSize: '0.75rem' }} />
+          All scenarios
+        </button>
+        <span className="wtScenarioTitle--active">{activeScenario.title}</span>
+        <span className="wtStepCounter">Step {stepIndex + 1} of {total}</span>
+      </div>
+
+      {/* Step card */}
+      {currentStep && (
+        <div className="wtStepCard" style={{ '--wt-step-accent': accentColor } as React.CSSProperties}>
+          {/* Actor + system row */}
+          <div className="wtStepActorRow">
+            <div className="wtAvatar" style={{ background: accentColor }}>
+              {currentStep.actorAvatar === '✦' ? '✦' : currentStep.actorAvatar}
+            </div>
+            <div className="wtStepActorInfo">
+              <div className="wtActorName">{currentStep.actor}</div>
+            </div>
+            <div className="wtSystemBadge" style={{ background: `${accentColor}18`, color: accentColor, borderColor: `${accentColor}40` }}>
+              {currentStep.actorSystem}
+            </div>
+          </div>
+
+          {/* Node identity row */}
+          {currentNode && (
+            <div className="wtStepNodeRow">
+              <div className="wtStepIcon" style={{ background: `${nodeTypeColors[currentNode.data.type as FlowNodeType] ?? '#5c5c5c'}18`, borderColor: nodeTypeColors[currentNode.data.type as FlowNodeType] ?? '#5c5c5c' }}>
+                <Icon name={NODE_ICONS[currentNode.data.type as FlowNodeType] ?? 'action'} style={{ color: nodeTypeColors[currentNode.data.type as FlowNodeType] ?? '#5c5c5c', fontSize: '1.125rem' }} />
+              </div>
+              <div className="wtStepMeta">
+                <div className="wtStepLabel">{currentNode.data.label}</div>
+                {currentStep.nodeIds.length > 1 && (
+                  <div className="wtStepSubtitle">+ {currentStep.nodeIds.length - 1} more node{currentStep.nodeIds.length > 2 ? 's' : ''} in this step</div>
+                )}
+              </div>
+              <span className={`stepBadge stepBadge--${currentNode.data.type}`}>{NODE_TYPE_LABELS[currentNode.data.type as FlowNodeType]}</span>
+            </div>
+          )}
+
+          {/* Narrative */}
+          <p className="wtNarrative">{currentStep.narrative}</p>
+        </div>
+      )}
+
+      {/* Progress dots + nav */}
+      <div className="wtPlayerFooter">
+        <div className="wtProgressDots">
+          {activeScenario.steps.map((_, i) => (
+            <button
+              key={i}
+              className={`wtDot${i === stepIndex ? ' wtDot--current' : i < stepIndex ? ' wtDot--done' : ''}`}
+              style={i === stepIndex ? { background: accentColor } : i < stepIndex ? { background: `${accentColor}80` } : {}}
+              onClick={() => setStepIndex(i)}
+              aria-label={`Step ${i + 1}`}
+            />
+          ))}
+        </div>
+        <div className="wtPlayerNav">
+          <Button design="Default" icon="navigation-left-arrow" disabled={isFirst} onClick={() => setStepIndex(stepIndex - 1)}>
+            Prev
+          </Button>
+          <Button design={isLast ? 'Emphasized' : 'Emphasized'} onClick={() => isLast ? exitScenario() : setStepIndex(stepIndex + 1)}>
+            {isLast ? 'Done' : 'Next'}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ── Main component ─────────────────────────────────────────────────────────────
 
 export default function FlowDisplay() {
@@ -230,10 +427,11 @@ export default function FlowDisplay() {
     );
   }
 
-  // Build lookup maps for tree walk
+  // Build lookup maps for tree walk (exclude back-edges to avoid infinite loops)
   const nodeMap = new Map<string, FlowNode>(flow.nodes.map((n) => [n.id, n]));
   const edgeMap = new Map<string, FlowEdge[]>();
   for (const edge of flow.edges) {
+    if ((edge.data as any)?.backEdge) continue;
     if (!edgeMap.has(edge.source)) edgeMap.set(edge.source, []);
     edgeMap.get(edge.source)!.push(edge);
   }
@@ -255,8 +453,8 @@ export default function FlowDisplay() {
       if ((nodeMap.get(cur)?.data.type as FlowNodeType) === 'decision') {
         // Find merge node and continue from there after the decision block
         const decEdges = outgoing;
-        const yesEdge = decEdges.find((e: FlowEdge) => e.sourceHandle === 'yes' || e.data?.label === 'Yes');
-        const noEdge = decEdges.find((e: FlowEdge) => e.sourceHandle === 'no' || e.data?.label === 'No');
+        const yesEdge = decEdges.find((e: FlowEdge) => e.sourceHandle === 'yes');
+        const noEdge = decEdges.find((e: FlowEdge) => e.sourceHandle === 'no');
         if (yesEdge && noEdge) {
           const mergeId = findMergeNode(yesEdge.target, noEdge.target, nodeMap, edgeMap);
           if (mergeId) {
@@ -270,38 +468,11 @@ export default function FlowDisplay() {
     }
   }
 
-  // Status-aware actions
+  // Status-aware actions — primary goes in actionsBar (Toolbar), secondary in navigationBar
   const isPaused = flow.status === 'paused';
   const isActive = flow.status === 'active';
   const isDraft = flow.status === 'draft';
   const isCompleted = flow.status === 'completed';
-
-  const primaryAction = isDraft || isPaused ? (
-    <Button
-      design="Emphasized"
-      icon={isDraft ? 'edit' : 'play'}
-      onClick={() => isDraft ? navigate(`/flows/${id}/edit`) : updateFlowStatus(flow.id, 'active')}
-    >
-      {isDraft ? 'Edit' : 'Resume'}
-    </Button>
-  ) : isCompleted ? (
-    <Button design="Emphasized" icon="duplicate">Duplicate</Button>
-  ) : (
-    <Button design="Emphasized" icon="simulate" onClick={() => navigate(`/flows/${id}/simulate`)}>
-      Simulate
-    </Button>
-  );
-
-  const secondaryActions = (
-    <>
-      {!isDraft && <Button design="Default" icon="edit" onClick={() => navigate(`/flows/${id}/edit`)}>Edit</Button>}
-      {isDraft && <Button design="Default" icon="simulate" onClick={() => navigate(`/flows/${id}/simulate`)}>Simulate</Button>}
-      {isDraft && <Button design="Positive" icon="activate" onClick={() => navigate(`/flows/${id}/activate`)}>Activate</Button>}
-      {isActive && <Button design="Default" icon="pause" onClick={() => updateFlowStatus(flow.id, 'paused')}>Pause</Button>}
-      {(isPaused || isCompleted) && <Button design="Default" icon="duplicate">Duplicate</Button>}
-      {(isActive || isCompleted) && <Button design="Default" icon="bar-chart" onClick={() => navigate('/analytics')}>Analytics</Button>}
-    </>
-  );
 
   const fmt = (n?: number) => n != null ? n.toLocaleString() : '—';
   const fmtPct = (n?: number) => n != null ? `${n}%` : '—';
@@ -318,7 +489,12 @@ export default function FlowDisplay() {
               <BreadcrumbsItem>{flow.name}</BreadcrumbsItem>
             </Breadcrumbs>
           }
-          heading={<span>{flow.name}</span>}
+          heading={
+            <h1 className="flowDynHeading">{flow.name}</h1>
+          }
+          snappedHeading={
+            <h1 className="flowDynHeading flowDynHeading--snapped">{flow.name}</h1>
+          }
           subheading={
             <span className="flowDynSubheader">
               <span className={`lobDot lob${flow.lob}`} />
@@ -328,10 +504,47 @@ export default function FlowDisplay() {
             </span>
           }
           actionsBar={
-            <div className="flowDynActions">
-              {primaryAction}
-              {secondaryActions}
-            </div>
+            <Toolbar>
+              {/* Primary action */}
+              {(isDraft || isPaused) && (
+                <ToolbarButton
+                  design="Emphasized"
+                  icon={isDraft ? 'edit' : 'play'}
+                  text={isDraft ? 'Edit' : 'Resume'}
+                  onClick={() => isDraft ? navigate(`/flows/${id}/edit`) : updateFlowStatus(flow.id, 'active')}
+                />
+              )}
+              {isCompleted && (
+                <ToolbarButton design="Emphasized" icon="duplicate" text="Duplicate" />
+              )}
+              {isActive && (
+                <ToolbarButton
+                  design="Emphasized"
+                  icon="simulate"
+                  text="Simulate"
+                  onClick={() => navigate(`/flows/${id}/simulate`)}
+                />
+              )}
+              {/* Secondary actions */}
+              {!isDraft && (
+                <ToolbarButton design="Default" icon="edit" text="Edit" onClick={() => navigate(`/flows/${id}/edit`)} />
+              )}
+              {isDraft && (
+                <ToolbarButton design="Default" icon="simulate" text="Simulate" onClick={() => navigate(`/flows/${id}/simulate`)} />
+              )}
+              {isDraft && (
+                <ToolbarButton design="Positive" icon="activate" text="Activate" onClick={() => navigate(`/flows/${id}/activate`)} />
+              )}
+              {isActive && (
+                <ToolbarButton design="Default" icon="pause" text="Pause" onClick={() => updateFlowStatus(flow.id, 'paused')} />
+              )}
+              {(isPaused || isCompleted) && !isDraft && (
+                <ToolbarButton design="Default" icon="duplicate" text="Duplicate" />
+              )}
+              {(isActive || isCompleted) && (
+                <ToolbarButton design="Default" icon="bar-chart" text="Analytics" onClick={() => navigate('/analytics')} />
+              )}
+            </Toolbar>
           }
         />
       }
@@ -420,7 +633,22 @@ export default function FlowDisplay() {
             </div>
           ) : (
             <div className="flowStepsBody">
-              <StepList nodeIds={topLevelIds} nodeMap={nodeMap} edgeMap={edgeMap} />
+              <FlowSteps nodeIds={topLevelIds} nodeMap={nodeMap} edgeMap={edgeMap} />
+            </div>
+          )}
+        </Card>
+
+        {/* ── Walkthrough ───────────────────────────────────────────── */}
+        <Card header={<CardHeader titleText="Walkthrough" subtitleText="Step through the journey actor by actor" />} className="flowStepsCard">
+          {flow.walkthroughScenarios && flow.walkthroughScenarios.length > 0 ? (
+            <div className="wtBody">
+              <Walkthrough scenarios={flow.walkthroughScenarios} nodeMap={nodeMap} />
+            </div>
+          ) : (
+            <div className="flowStepsEmpty">
+              <Icon name="simulate" className="flowStepsEmptyIcon" />
+              <p className="flowStepsEmptyTitle">No walkthrough defined</p>
+              <p className="flowStepsEmptyHint">Use <strong>Simulate</strong> to test all paths through this flow.</p>
             </div>
           )}
         </Card>

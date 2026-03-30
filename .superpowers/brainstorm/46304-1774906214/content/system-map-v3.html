@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Map — AI-First Orchestration v3</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: '72', Arial, Helvetica, sans-serif;
+    background: #1a1f2e;
+    color: #e8ecf0;
+    padding: 28px 32px;
+    min-height: 100vh;
+  }
+
+  h1 { font-size: 18px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+  .meta { font-size: 12px; color: #8892a4; margin-bottom: 24px; }
+
+  /* ============================================================
+     OUTER LAYOUT: EC left | Joule center | CX Products right
+  ============================================================ */
+  .diagram {
+    display: grid;
+    grid-template-columns: 320px 176px 1fr;
+    gap: 0;
+    max-width: 1120px;
+    margin: 0 auto;
+    position: relative;
+    align-items: stretch;
+  }
+
+  /* ---- Shared panel ---- */
+  .panel {
+    border-radius: 14px;
+    padding: 20px;
+    position: relative;
+  }
+  .panel-ec {
+    background: rgba(120,0,163,0.13);
+    border: 1.5px solid rgba(168,85,247,0.45);
+    border-radius: 14px 0 0 14px;
+    margin-right: -1px;
+  }
+  .panel-cx {
+    background: rgba(20,30,50,0.6);
+    border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: 0 14px 14px 0;
+    margin-left: -1px;
+    padding: 20px 16px;
+  }
+
+  .panel-header {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 16px; padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .panel-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .panel-name { font-size: 13px; font-weight: 700; }
+  .panel-sub { font-size: 10px; color: #8892a4; margin-top: 1px; }
+
+  /* ---- Joule center column ---- */
+  .joule-col {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 10px;
+    position: relative; z-index: 10; padding: 16px 10px;
+  }
+  .joule-core {
+    background: linear-gradient(160deg, #163829, #1e5c38);
+    border: 2px solid #4db37e;
+    border-radius: 14px;
+    padding: 14px 12px;
+    text-align: center; width: 100%;
+    box-shadow: 0 0 40px rgba(77,179,126,0.18), 0 0 80px rgba(77,179,126,0.06);
+  }
+  .joule-icon { font-size: 24px; margin-bottom: 3px; }
+  .joule-name { font-size: 13px; font-weight: 700; color: #fff; }
+  .joule-role { font-size: 9px; color: #a8d8b8; letter-spacing: 1px; text-transform: uppercase; margin-top: 1px; margin-bottom: 10px; }
+  .joule-cap {
+    background: rgba(77,179,126,0.14);
+    border: 1px solid rgba(77,179,126,0.28);
+    border-radius: 5px; padding: 3px 7px; font-size: 8.5px;
+    color: #a8d8b8; margin-top: 3px; text-align: left;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .joule-cap::before { content: '›'; color: #4db37e; font-weight: 700; }
+
+  /* ---- Control Center ---- */
+  .ctrl-center {
+    background: rgba(251,191,36,0.07);
+    border: 1.5px solid rgba(251,191,36,0.38);
+    border-radius: 10px; padding: 10px 12px;
+    text-align: center; width: 100%;
+  }
+  .ctrl-title { font-size: 9px; font-weight: 700; color: #fbbf24; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 6px; }
+  .ctrl-step {
+    font-size: 8.5px; color: #e8c97e;
+    background: rgba(251,191,36,0.07);
+    border-radius: 4px; padding: 3px 6px; margin-bottom: 3px;
+    text-align: left; display: flex; align-items: center; gap: 4px;
+  }
+  .ctrl-note { font-size: 7.5px; color: #8892a4; margin-top: 4px; }
+
+  /* ---- EC: Personas ---- */
+  .section-label {
+    font-size: 9px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; color: #8892a4; margin-bottom: 8px;
+  }
+  .persona {
+    display: flex; align-items: center; gap: 9px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 9px; padding: 8px 10px; margin-bottom: 6px;
+  }
+  .avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: white; flex-shrink: 0;
+  }
+  .persona-name { font-size: 11px; font-weight: 600; color: #fff; }
+  .persona-role { font-size: 9.5px; color: #8892a4; margin-top: 1px; }
+  .persona-tag {
+    font-size: 8.5px; border-radius: 4px; padding: 2px 6px;
+    margin-top: 4px; display: inline-block; font-weight: 600;
+  }
+
+  /* ---- EC: AI Agents ---- */
+  .agents-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 2px;
+  }
+  .agent-chip {
+    background: rgba(77,179,126,0.1);
+    border: 1px solid rgba(77,179,126,0.25);
+    border-radius: 6px; padding: 5px 7px;
+    font-size: 9px; color: #a8d8b8;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .agent-chip .ai-dot { width: 5px; height: 5px; border-radius: 50%; background: #4db37e; flex-shrink: 0; }
+
+  /* ---- CX Products ---- */
+  .cx-products { display: flex; flex-direction: column; gap: 10px; }
+  .cx-product {
+    border-radius: 10px; padding: 12px 14px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.04);
+    position: relative;
+  }
+  .cx-product-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .cx-lob-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .cx-product-name { font-size: 11px; font-weight: 700; }
+  .cx-product-sub { font-size: 9px; color: #8892a4; }
+  .cx-personas-row { display: flex; gap: 5px; margin-bottom: 8px; align-items: center; }
+  .mini-persona {
+    display: flex; align-items: center; gap: 4px;
+    background: rgba(255,255,255,0.06); border-radius: 6px; padding: 3px 7px;
+    font-size: 9px; color: #cdd5e0;
+  }
+  .mini-avatar { width: 18px; height: 18px; border-radius: 50%; display:flex; align-items:center; justify-content:center; font-size:8px; font-weight:700; color:white; flex-shrink:0; }
+
+  /* ---- Activity → Engagement items ---- */
+  .activity-list { display: flex; flex-direction: column; gap: 4px; }
+  .activity-item {
+    display: flex; align-items: flex-start; gap: 6px;
+    font-size: 9px; line-height: 1.4;
+  }
+  .activity-source {
+    color: #8892a4; flex-shrink: 0;
+    background: rgba(255,255,255,0.05); border-radius: 4px;
+    padding: 2px 5px; white-space: nowrap;
+  }
+  .activity-arrow { color: rgba(77,179,126,0.7); font-size: 9px; flex-shrink: 0; margin-top: 2px; }
+  .activity-engagement {
+    color: #a8d8b8; font-weight: 600;
+  }
+
+  /* ---- End-user band ---- */
+  .end-user-band {
+    max-width: 1120px; margin: 12px auto 0;
+    background: rgba(0,87,163,0.07); border: 1px dashed rgba(0,87,163,0.28);
+    border-radius: 10px; padding: 9px 18px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .eu-text { font-size: 10.5px; color: #8892a4; line-height: 1.5; }
+  .eu-text strong { color: #6eb3f7; }
+
+  /* ---- Legend ---- */
+  .legend {
+    display: flex; gap: 18px; flex-wrap: wrap;
+    max-width: 1120px; margin: 14px auto 0;
+    padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.07);
+    font-size: 10.5px; color: #8892a4;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+  /* SVG connectors */
+  .conn-svg {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 6; overflow: visible;
+  }
+</style>
+</head>
+<body>
+
+<h1>AI-First Orchestration — System Map</h1>
+<p class="meta">SAP Engagement Cloud (formerly Emarsys) as the engagement layer, connected to SAP CX products via Joule AI</p>
+
+<div class="diagram" style="position:relative;">
+
+  <!-- ========== LEFT: Engagement Cloud ========== -->
+  <div class="panel panel-ec">
+    <div class="panel-header">
+      <div class="panel-dot" style="background:#a855f7;"></div>
+      <div>
+        <div class="panel-name" style="color:#c084e8;">SAP Engagement Cloud</div>
+        <div class="panel-sub">formerly Emarsys · Builds, owns &amp; enables flows</div>
+      </div>
+    </div>
+
+    <!-- Personas -->
+    <div class="section-label">Personas</div>
+    <div class="persona">
+      <div class="avatar" style="background:#7800a3;">R</div>
+      <div>
+        <div class="persona-name">Richard</div>
+        <div class="persona-role">Marketing Manager</div>
+        <span class="persona-tag" style="background:rgba(120,0,163,0.3);color:#c084e8;">Reviews &amp; approves flow</span>
+      </div>
+    </div>
+    <div class="persona">
+      <div class="avatar" style="background:#5b0080;">A</div>
+      <div>
+        <div class="persona-name">Agnes</div>
+        <div class="persona-role">Content Editor</div>
+        <span class="persona-tag" style="background:rgba(120,0,163,0.3);color:#c084e8;">Finalizes message content</span>
+      </div>
+    </div>
+
+    <!-- AI Agents -->
+    <div class="section-label" style="margin-top:14px;">AI Agents</div>
+    <div class="agents-grid">
+      <div class="agent-chip"><div class="ai-dot"></div>Copywriting</div>
+      <div class="agent-chip"><div class="ai-dot"></div>Personalisation</div>
+      <div class="agent-chip"><div class="ai-dot"></div>Image Gen (3rd party)</div>
+      <div class="agent-chip"><div class="ai-dot"></div>Product Placement</div>
+      <div class="agent-chip"><div class="ai-dot"></div>Translation &amp; L10n</div>
+      <div class="agent-chip"><div class="ai-dot"></div>Content Composer</div>
+      <div class="agent-chip"><div class="ai-dot"></div>Brand Consistency</div>
+      <div class="agent-chip"><div class="ai-dot"></div>Campaign Execution</div>
+    </div>
+
+    <!-- Channels -->
+    <div class="section-label" style="margin-top:14px;">Channels</div>
+    <div style="display:flex; flex-wrap:wrap; gap:4px;">
+      <span style="background:rgba(255,255,255,0.07);border-radius:5px;padding:2px 7px;font-size:9px;color:#cdd5e0;">Email</span>
+      <span style="background:rgba(255,255,255,0.07);border-radius:5px;padding:2px 7px;font-size:9px;color:#cdd5e0;">SMS</span>
+      <span style="background:rgba(255,255,255,0.07);border-radius:5px;padding:2px 7px;font-size:9px;color:#cdd5e0;">Push</span>
+      <span style="background:rgba(255,255,255,0.07);border-radius:5px;padding:2px 7px;font-size:9px;color:#cdd5e0;">WhatsApp</span>
+      <span style="background:rgba(255,255,255,0.07);border-radius:5px;padding:2px 7px;font-size:9px;color:#cdd5e0;">RCS</span>
+      <span style="background:rgba(255,255,255,0.07);border-radius:5px;padding:2px 7px;font-size:9px;color:#cdd5e0;">MS Teams</span>
+    </div>
+  </div>
+
+  <!-- ========== CENTER: Joule ========== -->
+  <div class="joule-col">
+    <div class="joule-core">
+      <div class="joule-icon">✦</div>
+      <div class="joule-name">Joule AI</div>
+      <div class="joule-role">Engagement Layer</div>
+      <div class="joule-cap">Search existing flows</div>
+      <div class="joule-cap">Draft engagement brief</div>
+      <div class="joule-cap">Generate flow structure</div>
+      <div class="joule-cap">Route across CX products</div>
+    </div>
+
+    <div class="ctrl-center">
+      <div class="ctrl-title">🏛 Control Center</div>
+      <div class="ctrl-step"><span style="color:#fbbf24;font-weight:700;font-size:8.5px;">EC →</span>&nbsp;Enables flow</div>
+      <div class="ctrl-step"><span style="color:#fbbf24;font-weight:700;font-size:8.5px;">CX →</span>&nbsp;Activates for users</div>
+      <div class="ctrl-note">Both gates required before go-live</div>
+    </div>
+  </div>
+
+  <!-- ========== RIGHT: SAP CX Products ========== -->
+  <div class="panel panel-cx">
+    <div class="panel-header">
+      <div class="panel-dot" style="background:#6eb3f7;"></div>
+      <div>
+        <div class="panel-name" style="color:#6eb3f7;">SAP CX Products</div>
+        <div class="panel-sub">Initiate &amp; activate engagement flows</div>
+      </div>
+    </div>
+
+    <div class="cx-products">
+
+      <!-- Sales & Service Cloud -->
+      <div class="cx-product" style="border-color:rgba(0,87,163,0.4);background:rgba(0,87,163,0.08);">
+        <div class="cx-product-header">
+          <div class="cx-lob-dot" style="background:#0057a3;"></div>
+          <div>
+            <div class="cx-product-name" style="color:#6eb3f7;">SAP Sales &amp; Service Cloud</div>
+            <div class="cx-product-sub">Sales &amp; Service LOB</div>
+          </div>
+        </div>
+        <div class="cx-personas-row">
+          <div class="mini-persona"><div class="mini-avatar" style="background:#0057a3;">T</div>Tom · Sales Rep</div>
+          <div class="mini-persona"><div class="mini-avatar" style="background:#1a4f8c;">L</div>Lisa · Sales Mgr</div>
+        </div>
+        <div class="activity-list">
+          <div class="activity-item">
+            <span class="activity-source">e.g. Lead goes cold</span>
+            <span class="activity-arrow">→</span>
+            <span class="activity-engagement">Re-engagement flow via Joule</span>
+          </div>
+          <div class="activity-item">
+            <span class="activity-source">e.g. Ticket resolved</span>
+            <span class="activity-arrow">→</span>
+            <span class="activity-engagement">Satisfaction survey + upsell</span>
+          </div>
+          <div class="activity-item">
+            <span class="activity-source">e.g. Renewal due</span>
+            <span class="activity-arrow">→</span>
+            <span class="activity-engagement">Multi-touch nurture sequence</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SuccessFactors -->
+      <div class="cx-product" style="border-color:rgba(37,111,58,0.4);background:rgba(37,111,58,0.07);">
+        <div class="cx-product-header">
+          <div class="cx-lob-dot" style="background:#256f3a;"></div>
+          <div>
+            <div class="cx-product-name" style="color:#7dd3a8;">SAP SuccessFactors</div>
+            <div class="cx-product-sub">HR &amp; Employee Experience</div>
+          </div>
+        </div>
+        <div class="cx-personas-row">
+          <div class="mini-persona"><div class="mini-avatar" style="background:#256f3a;">H</div>HR Manager</div>
+          <div class="mini-persona"><div class="mini-avatar" style="background:#1a5230;">E</div>Employee</div>
+        </div>
+        <div class="activity-list">
+          <div class="activity-item">
+            <span class="activity-source">e.g. Onboarding start</span>
+            <span class="activity-arrow">→</span>
+            <span class="activity-engagement">Personalised welcome journey</span>
+          </div>
+          <div class="activity-item">
+            <span class="activity-source">e.g. Training due</span>
+            <span class="activity-arrow">→</span>
+            <span class="activity-engagement">Reminder &amp; completion nudge</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ariba -->
+      <div class="cx-product" style="border-color:rgba(164,94,0,0.4);background:rgba(164,94,0,0.07);">
+        <div class="cx-product-header">
+          <div class="cx-lob-dot" style="background:#a45e00;"></div>
+          <div>
+            <div class="cx-product-name" style="color:#f5a623;">SAP Ariba</div>
+            <div class="cx-product-sub">Procurement &amp; Supply Chain</div>
+          </div>
+        </div>
+        <div class="cx-personas-row">
+          <div class="mini-persona"><div class="mini-avatar" style="background:#a45e00;">P</div>Procurement Mgr</div>
+          <div class="mini-persona"><div class="mini-avatar" style="background:#7a4600;">S</div>Supplier</div>
+        </div>
+        <div class="activity-list">
+          <div class="activity-item">
+            <span class="activity-source">e.g. Supplier onboarding</span>
+            <span class="activity-arrow">→</span>
+            <span class="activity-engagement">Guided setup &amp; doc requests</span>
+          </div>
+          <div class="activity-item">
+            <span class="activity-source">e.g. Contract expiring</span>
+            <span class="activity-arrow">→</span>
+            <span class="activity-engagement">Renewal engagement flow</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Commerce Cloud -->
+      <div class="cx-product" style="border-color:rgba(0,120,80,0.4);background:rgba(0,120,80,0.07);">
+        <div class="cx-product-header">
+          <div class="cx-lob-dot" style="background:#007850;"></div>
+          <div>
+            <div class="cx-product-name" style="color:#4eca9a;">SAP Commerce Cloud</div>
+            <div class="cx-product-sub">B2B / B2C Commerce LOB</div>
+          </div>
+        </div>
+        <div class="cx-personas-row">
+          <div class="mini-persona"><div class="mini-avatar" style="background:#007850;">M</div>Merchandiser</div>
+          <div class="mini-persona"><div class="mini-avatar" style="background:#005a3c;">B</div>B2B Buyer</div>
+        </div>
+        <div class="activity-list">
+          <div class="activity-item">
+            <span class="activity-source">e.g. Cart abandoned</span>
+            <span class="activity-arrow">→</span>
+            <span class="activity-engagement">Multi-channel recovery flow</span>
+          </div>
+          <div class="activity-item">
+            <span class="activity-source">e.g. Order placed</span>
+            <span class="activity-arrow">→</span>
+            <span class="activity-engagement">Confirmation + upsell sequence</span>
+          </div>
+          <div class="activity-item">
+            <span class="activity-source">e.g. New registration</span>
+            <span class="activity-arrow">→</span>
+            <span class="activity-engagement">Welcome &amp; onboarding series</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SVG connector lines -->
+  <svg class="conn-svg">
+    <!-- EC → Joule (two lines) -->
+    <line x1="320px" y1="22%" x2="321px" y2="22%" stroke="rgba(168,85,247,0.5)" stroke-width="1.5" stroke-dasharray="5,4"/>
+    <line x1="320px" y1="50%" x2="321px" y2="50%" stroke="rgba(168,85,247,0.5)" stroke-width="1.5" stroke-dasharray="5,4"/>
+    <!-- Joule → CX (two lines) -->
+    <line x1="496px" y1="22%" x2="497px" y2="22%" stroke="rgba(0,87,163,0.45)" stroke-width="1.5" stroke-dasharray="5,4"/>
+    <line x1="496px" y1="50%" x2="497px" y2="50%" stroke="rgba(0,87,163,0.45)" stroke-width="1.5" stroke-dasharray="5,4"/>
+  </svg>
+
+</div>
+
+<!-- End-user activation band -->
+<div class="end-user-band">
+  <div class="avatar" style="background:#0057a3; width:28px; height:28px; font-size:11px; flex-shrink:0;">T</div>
+  <div class="eu-text">
+    <strong>End-user activation (e.g. Tom, Sales Rep):</strong> After Engagement Cloud enables the flow in Control Center and the CX product activates it, the end-user can push the flow live to customers. Both platform gates must be cleared — neither alone is sufficient.
+  </div>
+</div>
+
+<!-- Legend -->
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#a855f7;"></div>SAP Engagement Cloud (formerly Emarsys)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#4db37e;"></div>Joule AI — Engagement Layer</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#6eb3f7;"></div>SAP CX &amp; Connected Products</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#fbbf24;"></div>Control Center — dual activation gate</div>
+  <div class="legend-item" style="gap:6px;">
+    <span style="color:rgba(77,179,126,0.8); font-size:12px;">→</span>Trigger activity → EC Engagement flow
+  </div>
+</div>
+
+</body>
+</html>
