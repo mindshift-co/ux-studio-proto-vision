@@ -1,0 +1,218 @@
+.jouleProposalCard {
+  background: #fff;
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: 0 0 2px 0 rgba(34, 53, 72, 0.2), 0 8px 24px 0 rgba(120, 88, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 1px solid rgba(120, 88, 255, 0.15);
+  max-width: 100%;
+}
+
+.jouleProposalHeader {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.jouleProposalIcon {
+  font-size: 1.5rem;
+  color: #5d36ff;
+  flex-shrink: 0;
+}
+
+.jouleProposalHeaderText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.jouleProposalTitle {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #223548;
+  line-height: 1.2;
+}
+
+.jouleProposalLob {
+  align-self: flex-start;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #fff;
+  padding: 1px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.jouleProposalDescription {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: #5b738b;
+  margin: 0;
+}
+
+.jouleProposalMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.8125rem;
+  color: #223548;
+}
+
+.jouleProposalMetaRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.jouleProposalMetaRow > [ui5-icon] {
+  color: #5b738b;
+  font-size: 0.875rem;
+  flex-shrink: 0;
+}
+
+.jouleProposalChannels {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.jouleProposalChannelBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.jouleProposalChannelBadge > [ui5-icon] {
+  font-size: 0.625rem;
+}
+
+.jouleProposalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.jouleProposalAcceptBtn {
+  cursor: pointer;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-family: inherit;
+  line-height: 1;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #5d36ff 0%, #9b7fff 100%);
+  border: none;
+  color: #fff;
+  box-shadow: 0 2px 8px 0 rgba(120, 88, 255, 0.3);
+  transition: filter 0.15s ease;
+}
+
+.jouleProposalAcceptBtn [ui5-icon] {
+  color: #fff;
+  font-size: 0.875rem;
+}
+
+.jouleProposalAcceptBtn:hover {
+  filter: brightness(1.05);
+}
+
+/* ─── Step list ──────────────────────────────────────────── */
+.jouleProposalSteps {
+  border-top: 1px solid rgba(120, 88, 255, 0.12);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.jouleProposalStepsTitle {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--sapContent_LabelColor, #5b738b);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 2px;
+}
+
+.jouleProposalStepsList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.jouleProposalStep {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0 4px calc(var(--step-indent, 0) * 16px);
+  position: relative;
+}
+
+.jouleProposalStep--branched {
+  padding-top: 2px;
+}
+
+.jouleProposalBranchLabel {
+  grid-column: 1 / -1;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  margin-top: 4px;
+  margin-bottom: 2px;
+  padding-left: calc(var(--step-indent, 0) * 16px);
+}
+
+.jouleProposalStepIcon {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.jouleProposalStepIcon [ui5-icon] {
+  font-size: 0.75rem;
+}
+
+.jouleProposalStepBody {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.jouleProposalStepLabel {
+  font-size: 0.8125rem;
+  color: #1d2d3e;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.jouleProposalStepMeta {
+  font-size: 0.6875rem;
+  color: var(--sapContent_LabelColor, #5b738b);
+  font-weight: 500;
+  white-space: nowrap;
+}

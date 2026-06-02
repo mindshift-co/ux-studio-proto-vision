@@ -3,6 +3,7 @@ import { Button, Icon, TabContainer, Tab } from '@ui5/webcomponents-react';
 import type { MessageChannel, ChannelContent } from '@/types/node';
 import type { EmailBlock } from '@/types/channelContent';
 import { CHANNEL_META } from '@/utils/channelMeta';
+import { useAppStore } from '@/store/appStore';
 import EmailLivePreview from '@/pages/ChannelEditor/editors/EmailLivePreview';
 import '@/pages/MessagePreview/MessagePreview.css';
 import './ExpandablePreview.css';
@@ -45,7 +46,7 @@ function renderEmailBody(content: ChannelContent) {
   );
 }
 
-function renderPreview(channel: MessageChannel, content: ChannelContent, device: DeviceMode) {
+function renderPreview(channel: MessageChannel, content: ChannelContent, device: DeviceMode, companyName: string) {
   switch (channel) {
     case 'email':
       if (device === 'mobile') {
@@ -108,7 +109,7 @@ function renderPreview(channel: MessageChannel, content: ChannelContent, device:
                     <Icon name="bell" style={{ color: '#fff' }} />
                   </div>
                   <div className="pushContent">
-                    <div className="pushApp">Your App</div>
+                    <div className="pushApp">{companyName}</div>
                     <div className="pushTitle">{content.title || content.subject || 'Notification'}</div>
                     <div className="pushBody">{content.body || 'No content'}</div>
                   </div>
@@ -156,6 +157,7 @@ function renderPreview(channel: MessageChannel, content: ChannelContent, device:
 
 export default function ExpandablePreview({ channel, content, open, onClose }: Props) {
   const [device, setDevice] = useState<DeviceMode>(() => getDefaultDevice(channel));
+  const companyName = useAppStore((s) => s.brand.companyName);
 
   if (!open) return null;
 
@@ -181,7 +183,7 @@ export default function ExpandablePreview({ channel, content, open, onClose }: P
         )}
 
         <div className="previewModalBody">
-          {renderPreview(channel, content, device)}
+          {renderPreview(channel, content, device, companyName)}
         </div>
       </div>
     </div>

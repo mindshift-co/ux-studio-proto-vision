@@ -62,3 +62,8 @@ vendor
 # GAP
 # ---------------
 /gap/dist
+# Demo / debug artifacts (Playwright screenshots, scratch PDFs)
+# ---------------
+/*.png
+/*.pdf
+/.playwright-mcp/

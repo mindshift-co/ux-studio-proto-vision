@@ -12,9 +12,47 @@ interface Props {
   onDrop: (e: React.DragEvent, index: number) => void;
 }
 
+const TEXT_BEARING: EmailBlock['type'][] = ['header', 'text', 'button', 'hero', 'productCard', 'productRecs', 'quote'];
+
 function isTextBearing(block: EmailBlock): block is EditableBlock {
-  return block.type === 'header' || block.type === 'text' || block.type === 'button';
+  return TEXT_BEARING.includes(block.type);
 }
+
+const BLOCK_LABELS: Record<EmailBlock['type'], string> = {
+  header: 'Heading',
+  text: 'Text',
+  image: 'Image',
+  button: 'Button',
+  divider: 'Divider',
+  spacer: 'Spacer',
+  hero: 'Hero',
+  headerNav: 'Header',
+  footer: 'Footer',
+  productCard: 'Product card',
+  productRecs: 'Recommendations',
+  gallery: 'Gallery',
+  quote: 'Quote',
+  video: 'Video',
+  twoColumn: 'Two-column',
+};
+
+const BLOCK_ACCENT: Record<EmailBlock['type'], string> = {
+  header: '#0070f2',
+  text: '#5b738b',
+  image: '#7800a3',
+  button: '#0070f2',
+  divider: '#bcc3ca',
+  spacer: '#bcc3ca',
+  hero: '#7800a3',
+  headerNav: '#346187',
+  footer: '#346187',
+  productCard: '#256f3a',
+  productRecs: '#256f3a',
+  gallery: '#7800a3',
+  quote: '#a45e00',
+  video: '#a45e00',
+  twoColumn: '#0070f2',
+};
 
 export default function BlockCard({
   block,
@@ -34,35 +72,43 @@ export default function BlockCard({
       ? block.editableId || `${block.type}-${block.id.slice(-6)}`
       : block.editableId;
     const editableLabel = isEditable
-      ? block.editableLabel || (block.type === 'header' ? 'Heading' : block.type === 'button' ? 'Button Text' : 'Text Block')
+      ? block.editableLabel || BLOCK_LABELS[block.type]
       : block.editableLabel;
     onUpdate(block.id, { editable: isEditable, editableId, editableLabel } as Partial<EmailBlock>);
   };
 
+  const isCompact = block.type === 'divider' || block.type === 'spacer';
+
   return (
     <div
-      className={`blockCard ${block.type === 'divider' || block.type === 'spacer' ? 'blockCardCompact' : ''}`}
+      className={`blockCard ${isCompact ? 'blockCardCompact' : ''}`}
+      style={{ borderLeftColor: BLOCK_ACCENT[block.type] }}
       draggable
       onDragStart={(e) => onDragStart(e, index)}
       onDragOver={(e) => onDragOver(e, index)}
       onDrop={(e) => onDrop(e, index)}
     >
-      {/* Drag handle */}
       <div className="blockDragHandle" title="Drag to reorder">
         <Icon name="menu2" style={{ fontSize: '0.75rem', color: 'var(--sapContent_LabelColor)' }} />
       </div>
 
-      {/* Block content area */}
       <div className="blockContent">
         <div className="blockTypeLabel">
-          {block.type.charAt(0).toUpperCase() + block.type.slice(1)}
-          {textBearing && block.editable && (
+          {BLOCK_LABELS[block.type]}
+          {textBearing && (block as EditableBlock).editable && (
             <span className="blockEditableIndicator" title="Editable in flow settings">
               <Icon name="edit" style={{ fontSize: '0.625rem' }} />
             </span>
           )}
+          {block.type === 'productRecs' && (block as any).joulePersonalized && (
+            <span className="blockJouleBadge" title="Personalized by Joule">
+              <Icon name="da" style={{ fontSize: '0.625rem' }} />
+              Joule
+            </span>
+          )}
         </div>
 
+        {/* ─── Primitive blocks ────────────────────────────────── */}
         {block.type === 'header' && (
           <input
             className="blockInlineInput blockInlineHeading"
@@ -116,34 +162,184 @@ export default function BlockCard({
           </div>
         )}
 
-        {block.type === 'divider' && (
-          <div className="blockDividerPreview"><hr /></div>
-        )}
+        {block.type === 'divider' && <div className="blockDividerPreview"><hr /></div>}
+        {block.type === 'spacer' && <div className="blockSpacerPreview"><span>{block.height}px spacer</span></div>}
 
-        {block.type === 'spacer' && (
-          <div className="blockSpacerPreview">
-            <span>{block.height}px spacer</span>
+        {/* ─── Composite blocks ────────────────────────────────── */}
+        {block.type === 'hero' && (
+          <div className="blockCompositeFields">
+            <input
+              className="blockInlineInput blockInlineHeading"
+              value={block.heading}
+              onChange={(e) => onUpdate(block.id, { heading: e.target.value } as Partial<EmailBlock>)}
+              placeholder="Hero heading..."
+            />
+            <textarea
+              className="blockInlineTextarea"
+              value={block.subheading}
+              onChange={(e) => onUpdate(block.id, { subheading: e.target.value } as Partial<EmailBlock>)}
+              placeholder="Subheading..."
+              rows={2}
+            />
+            <div className="blockButtonInputs">
+              <input
+                className="blockInlineInput"
+                value={block.ctaText}
+                onChange={(e) => onUpdate(block.id, { ctaText: e.target.value } as Partial<EmailBlock>)}
+                placeholder="CTA label..."
+              />
+              <input
+                className="blockInlineInput blockInlineSmall"
+                value={block.imageSrc}
+                onChange={(e) => onUpdate(block.id, { imageSrc: e.target.value } as Partial<EmailBlock>)}
+                placeholder="Hero image URL (optional)"
+              />
+            </div>
           </div>
         )}
 
-        {/* Editable label input (visible when editable) */}
-        {textBearing && block.editable && (
+        {block.type === 'headerNav' && (
+          <div className="blockCompositeFields">
+            <input
+              className="blockInlineInput blockInlineSmall"
+              value={block.logoSrc}
+              onChange={(e) => onUpdate(block.id, { logoSrc: e.target.value } as Partial<EmailBlock>)}
+              placeholder="Logo URL (optional)"
+            />
+            <div className="blockHeaderLinksHint">{block.links.length} nav links</div>
+          </div>
+        )}
+
+        {block.type === 'footer' && (
+          <div className="blockCompositeFields">
+            <input
+              className="blockInlineInput"
+              value={block.tagline}
+              onChange={(e) => onUpdate(block.id, { tagline: e.target.value } as Partial<EmailBlock>)}
+              placeholder="Tagline..."
+            />
+            <textarea
+              className="blockInlineTextarea"
+              value={block.unsubscribeText}
+              onChange={(e) => onUpdate(block.id, { unsubscribeText: e.target.value } as Partial<EmailBlock>)}
+              placeholder="Unsubscribe line..."
+              rows={2}
+            />
+          </div>
+        )}
+
+        {block.type === 'productCard' && (
+          <div className="blockCompositeFields">
+            <input
+              className="blockInlineInput"
+              value={block.title}
+              onChange={(e) => onUpdate(block.id, { title: e.target.value } as Partial<EmailBlock>)}
+              placeholder="Product title..."
+            />
+            <div className="blockButtonInputs">
+              <input
+                className="blockInlineInput blockInlineSmall"
+                value={block.price}
+                onChange={(e) => onUpdate(block.id, { price: e.target.value } as Partial<EmailBlock>)}
+                placeholder="$Price"
+              />
+              <input
+                className="blockInlineInput"
+                value={block.ctaText}
+                onChange={(e) => onUpdate(block.id, { ctaText: e.target.value } as Partial<EmailBlock>)}
+                placeholder="CTA label"
+              />
+            </div>
+          </div>
+        )}
+
+        {block.type === 'productRecs' && (
+          <div className="blockCompositeFields">
+            <input
+              className="blockInlineInput"
+              value={block.heading}
+              onChange={(e) => onUpdate(block.id, { heading: e.target.value } as Partial<EmailBlock>)}
+              placeholder="Section heading..."
+            />
+            <div className="blockHeaderLinksHint">{block.products.length} products</div>
+          </div>
+        )}
+
+        {block.type === 'gallery' && (
+          <div className="blockHeaderLinksHint">
+            {block.images.length} images · {block.layout}
+          </div>
+        )}
+
+        {block.type === 'quote' && (
+          <div className="blockCompositeFields">
+            <textarea
+              className="blockInlineTextarea"
+              value={block.quote}
+              onChange={(e) => onUpdate(block.id, { quote: e.target.value } as Partial<EmailBlock>)}
+              placeholder="Quote..."
+              rows={2}
+            />
+            <input
+              className="blockInlineInput blockInlineSmall"
+              value={block.attribution}
+              onChange={(e) => onUpdate(block.id, { attribution: e.target.value } as Partial<EmailBlock>)}
+              placeholder="Attribution..."
+            />
+          </div>
+        )}
+
+        {block.type === 'video' && (
+          <div className="blockCompositeFields">
+            <input
+              className="blockInlineInput"
+              value={block.heading}
+              onChange={(e) => onUpdate(block.id, { heading: e.target.value } as Partial<EmailBlock>)}
+              placeholder="Video heading..."
+            />
+            <input
+              className="blockInlineInput blockInlineSmall"
+              value={block.thumbnailSrc}
+              onChange={(e) => onUpdate(block.id, { thumbnailSrc: e.target.value } as Partial<EmailBlock>)}
+              placeholder="Thumbnail URL"
+            />
+          </div>
+        )}
+
+        {block.type === 'twoColumn' && (
+          <div className="blockCompositeFields">
+            <input
+              className="blockInlineInput blockInlineHeading"
+              value={block.heading}
+              onChange={(e) => onUpdate(block.id, { heading: e.target.value } as Partial<EmailBlock>)}
+              placeholder="Heading..."
+            />
+            <textarea
+              className="blockInlineTextarea"
+              value={block.body}
+              onChange={(e) => onUpdate(block.id, { body: e.target.value } as Partial<EmailBlock>)}
+              placeholder="Body..."
+              rows={2}
+            />
+          </div>
+        )}
+
+        {textBearing && (block as EditableBlock).editable && (
           <input
             className="blockEditableLabelInput"
-            value={block.editableLabel || ''}
+            value={(block as EditableBlock).editableLabel || ''}
             onChange={(e) => onUpdate(block.id, { editableLabel: e.target.value } as Partial<EmailBlock>)}
             placeholder="Field label in flow..."
           />
         )}
       </div>
 
-      {/* Actions */}
       <div className="blockActions">
         {textBearing && (
           <button
-            className={`blockActionBtn ${block.editable ? 'blockActionBtnActive' : ''}`}
+            className={`blockActionBtn ${(block as EditableBlock).editable ? 'blockActionBtnActive' : ''}`}
             onClick={handleToggleEditable}
-            title={block.editable ? 'Remove from flow settings' : 'Make editable in flow settings'}
+            title={(block as EditableBlock).editable ? 'Remove from flow settings' : 'Make editable in flow settings'}
           >
             <Icon name="edit" style={{ fontSize: '0.75rem' }} />
           </button>

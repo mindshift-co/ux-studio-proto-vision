@@ -1,5 +1,6 @@
 import { Button, Icon } from '@ui5/webcomponents-react';
 import { useSimulationStore } from '@/store/simulationStore';
+import { CHANNEL_META } from '@/utils/channelMeta';
 import './PersonaSelector.css';
 
 const avatarColors = ['#0070f2', '#256f3a', '#e76500', '#7800a3', '#1a3e72', '#bb0000'];
@@ -7,6 +8,7 @@ const avatarColors = ['#0070f2', '#256f3a', '#e76500', '#7800a3', '#1a3e72', '#b
 export default function PersonaSelector() {
   const personas = useSimulationStore((s) => s.personas);
   const paths = useSimulationStore((s) => s.paths);
+  const coverage = useSimulationStore((s) => s.coverage);
   const selectPersona = useSimulationStore((s) => s.selectPersona);
 
   return (
@@ -25,7 +27,6 @@ export default function PersonaSelector() {
       {personas.map((persona, index) => {
         const path = paths.find((p) => p.id === persona.pathId);
         const allNodeIds = path?.nodeIds || [];
-        // Count only the steps unique to this persona (diverging from shared prefix)
         const otherPaths = paths.filter((p) => p.id !== persona.pathId);
         let startIdx = 0;
         if (otherPaths.length > 0) {
@@ -38,15 +39,28 @@ export default function PersonaSelector() {
         }
         const nodeCount = allNodeIds.length - startIdx;
         const color = avatarColors[index % avatarColors.length];
+        const isValidated = coverage.find((c) => c.pathId === persona.pathId)?.validated ?? false;
+        const channelMeta = CHANNEL_META[persona.preferredChannel];
 
         return (
-          <div key={persona.id} className="personaCard" onClick={() => selectPersona(persona.id)}>
+          <div
+            key={persona.id}
+            className={`personaCard ${isValidated ? 'personaCard--validated' : ''}`}
+            onClick={() => selectPersona(persona.id)}
+          >
             <div className="personaCardHeader">
               <div className="personaAvatar" style={{ background: color }}>
                 {persona.avatar}
               </div>
               <div>
-                <div className="personaCardName">{persona.name}</div>
+                <div className="personaCardName">
+                  {persona.name}
+                  {isValidated && (
+                    <span className="personaValidatedTick" title="Validated">
+                      <Icon name="accept" style={{ fontSize: '0.625rem' }} />
+                    </span>
+                  )}
+                </div>
                 <div className="personaCardDesc">{persona.description}</div>
               </div>
             </div>
@@ -58,12 +72,25 @@ export default function PersonaSelector() {
               </div>
               <div className="personaPathInfo">
                 <Icon name="workflow-tasks" style={{ fontSize: '0.6875rem' }} />
-                <span>{nodeCount} steps in this path</span>
+                <span>{nodeCount} steps</span>
+                <span className="personaPathDot">·</span>
+                <span
+                  className="personaPreferredChannel"
+                  style={{ color: channelMeta.color }}
+                  title={`Prefers ${channelMeta.label}`}
+                >
+                  <Icon name={channelMeta.icon} style={{ fontSize: '0.6875rem' }} />
+                  Prefers {channelMeta.label}
+                </span>
               </div>
             </div>
             <div className="personaCardFooter">
-              <Button design="Emphasized" onClick={(e) => { e.stopPropagation(); selectPersona(persona.id); }}>
-                Select & Start
+              <Button
+                design={isValidated ? 'Default' : 'Emphasized'}
+                onClick={(e) => { e.stopPropagation(); selectPersona(persona.id); }}
+                icon={isValidated ? 'refresh' : undefined}
+              >
+                {isValidated ? 'Start again' : 'Select & Start'}
               </Button>
             </div>
           </div>

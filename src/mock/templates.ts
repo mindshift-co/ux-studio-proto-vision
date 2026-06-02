@@ -1,4 +1,52 @@
 import type { FlowTemplate, FlowNode, FlowEdge } from '@/types/flow';
+import type { SendMessageNodeConfig } from '@/types/node';
+
+/* ─── Helper: build a Send Message config with all three channels prefilled ─ */
+function makeSend(opts: {
+  nodeName: string;
+  emailSubject: string;
+  emailBody: string;
+  smsBody: string;
+  pushTitle: string;
+  pushBody: string;
+  enabledChannels?: ('email' | 'sms' | 'push')[];
+}): SendMessageNodeConfig {
+  const enabled = opts.enabledChannels ?? ['email', 'sms', 'push'];
+  return {
+    nodeName: opts.nodeName,
+    sourceText: opts.emailBody,
+    enabledChannels: enabled,
+    channelContents: {
+      ...(enabled.includes('email') && {
+        email: {
+          status: 'created' as const,
+          subject: opts.emailSubject,
+          body: opts.emailBody,
+        },
+      }),
+      ...(enabled.includes('sms') && {
+        sms: {
+          status: 'created' as const,
+          body: opts.smsBody,
+        },
+      }),
+      ...(enabled.includes('push') && {
+        push: {
+          status: 'created' as const,
+          title: opts.pushTitle,
+          body: opts.pushBody,
+        },
+      }),
+    },
+  };
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+ * 1. Order Confirmation — omnichannel post-purchase
+ *    Trigger → Send Confirmation (E+S+P) → Wait 2d → Decision (opened?)
+ *      Yes → AI Review Request → Send Review Request (E+P) → End
+ *      No  → Send Re-engagement Nudge (S+P) → End
+ * ────────────────────────────────────────────────────────────────────────── */
 
 const orderConfirmationNodes: FlowNode[] = [
   {
@@ -19,15 +67,15 @@ const orderConfirmationNodes: FlowNode[] = [
     data: {
       type: 'sendMessage',
       label: 'Send Confirmation',
-      subtitle: 'Email with order details',
-      config: {
+      subtitle: 'Order received, on its way',
+      config: makeSend({
         nodeName: 'Order Confirmation',
-        sourceText: 'Thank you for your purchase',
-        enabledChannels: ['email'],
-        channelContents: {
-          email: { status: 'created' as const, body: 'Thank you for your purchase', subject: 'Your order is confirmed!' },
-        },
-      },
+        emailSubject: 'Your order is confirmed!',
+        emailBody: "Thanks for your order! We've received it and will let you know as soon as it ships. You can track everything in your account at any time.",
+        smsBody: "Order confirmed. We'll let you know when it ships. Track in your account anytime.",
+        pushTitle: 'Order confirmed',
+        pushBody: "Thanks for your order. We'll let you know the moment it ships.",
+      }),
     },
   },
   {
@@ -52,28 +100,15 @@ const orderConfirmationNodes: FlowNode[] = [
       config: { condition: 'email_opened', metric: 'open_rate', yesLabel: 'Opened', noLabel: 'Not Opened' },
     },
   },
-  // decision-1 NO — push notification (left branch)
-  {
-    id: 'action-1',
-    type: 'performActionNode',
-    position: { x: 160, y: 580 },
-    data: {
-      type: 'performAction',
-      label: 'Push Notification',
-      subtitle: 'Re-engage via push',
-      config: { actionType: 'send_push', description: 'Send push notification to re-engage customer' },
-    },
-  },
-  // decision-1 YES — AI review request (right branch)
   {
     id: 'ai-1',
     type: 'aiAssistantNode',
     position: { x: 620, y: 580 },
     data: {
       type: 'aiAssistant',
-      label: 'AI Review Request',
-      subtitle: 'Generate personalized ask',
-      config: { model: 'SAP AI Core', task: 'Generate review request', prompt: 'Create a personalized product review request based on the ordered items' },
+      label: 'Personalize Review Ask',
+      subtitle: 'Joule writes per-customer copy',
+      config: { model: 'SAP AI Core', task: 'Generate review request', prompt: 'Create a personalized product review request based on the ordered items and customer history' },
     },
   },
   {
@@ -83,56 +118,41 @@ const orderConfirmationNodes: FlowNode[] = [
     data: {
       type: 'sendMessage',
       label: 'Send Review Request',
-      subtitle: 'Follow-up email',
-      config: {
+      subtitle: 'Ask for feedback',
+      config: makeSend({
         nodeName: 'Review Request',
-        sourceText: 'We\'d love to hear your feedback',
-        enabledChannels: ['email'],
-        channelContents: {
-          email: { status: 'created' as const, body: 'We\'d love to hear your feedback', subject: 'How was your purchase?' },
-        },
-      },
+        emailSubject: 'How was your purchase?',
+        emailBody: "We'd love to hear what you think. A quick review helps other shoppers find what they love — and it only takes a minute.",
+        smsBody: "How was your purchase? Tap to leave a quick review (1 min): {{review_link}}",
+        pushTitle: 'How was it?',
+        pushBody: 'Leave a quick review — it only takes a minute.',
+        enabledChannels: ['email', 'push'],
+      }),
     },
   },
   {
-    id: 'decision-2',
-    type: 'decisionNode',
-    position: { x: 620, y: 860 },
+    id: 'send-3',
+    type: 'sendMessageNode',
+    position: { x: 180, y: 580 },
     data: {
-      type: 'decision',
-      label: 'Review Submitted?',
-      subtitle: 'Check response within 48h',
-      config: { condition: 'review_submitted', metric: 'response_rate', yesLabel: 'Submitted', noLabel: 'No Response' },
-    },
-  },
-  // decision-2 NO — wait (left branch)
-  {
-    id: 'wait-2',
-    type: 'waitNode',
-    position: { x: 440, y: 1000 },
-    data: {
-      type: 'wait',
-      label: 'Wait 3 Days',
-      subtitle: 'Give time to respond',
-      config: { duration: 3, unit: 'days' },
-    },
-  },
-  // decision-2 YES — AI upsell (right branch)
-  {
-    id: 'ai-2',
-    type: 'aiAssistantNode',
-    position: { x: 800, y: 1000 },
-    data: {
-      type: 'aiAssistant',
-      label: 'AI Upsell Offer',
-      subtitle: 'Personalized next purchase',
-      config: { model: 'SAP AI Core', task: 'Generate upsell offer', prompt: 'Create a personalized upsell based on the reviewed product' },
+      type: 'sendMessage',
+      label: 'Send Re-engagement Nudge',
+      subtitle: 'Bring them back',
+      config: makeSend({
+        nodeName: 'Re-engagement Nudge',
+        emailSubject: '',
+        emailBody: '',
+        smsBody: "Did you receive your order? Tap to track or get help: {{track_link}}",
+        pushTitle: 'Your order is here',
+        pushBody: 'Tap to track delivery or chat with support if anything is off.',
+        enabledChannels: ['sms', 'push'],
+      }),
     },
   },
   {
     id: 'end-1',
     type: 'endNode',
-    position: { x: 620, y: 1160 },
+    position: { x: 400, y: 880 },
     data: {
       type: 'end',
       label: 'End Flow',
@@ -143,25 +163,317 @@ const orderConfirmationNodes: FlowNode[] = [
 ];
 
 const orderConfirmationEdges: FlowEdge[] = [
-  { id: 'e-trigger-send1', source: 'trigger-1', target: 'send-1', type: 'plusEdge' },
-  { id: 'e-send1-wait1', source: 'send-1', target: 'wait-1', type: 'plusEdge' },
-  { id: 'e-wait1-decision1', source: 'wait-1', target: 'decision-1', type: 'plusEdge' },
-  { id: 'e-decision1-ai1', source: 'decision-1', target: 'ai-1', sourceHandle: 'yes', type: 'plusEdge', data: { label: 'Yes' } },
-  { id: 'e-decision1-action1', source: 'decision-1', target: 'action-1', sourceHandle: 'no', type: 'plusEdge', data: { label: 'No' } },
-  { id: 'e-ai1-send2', source: 'ai-1', target: 'send-2', type: 'plusEdge' },
-  { id: 'e-send2-decision2', source: 'send-2', target: 'decision-2', type: 'plusEdge' },
-  { id: 'e-decision2-ai2', source: 'decision-2', target: 'ai-2', sourceHandle: 'yes', type: 'plusEdge', data: { label: 'Yes' } },
-  { id: 'e-decision2-wait2', source: 'decision-2', target: 'wait-2', sourceHandle: 'no', type: 'plusEdge', data: { label: 'No' } },
-  { id: 'e-ai2-end1', source: 'ai-2', target: 'end-1', type: 'plusEdge' },
-  { id: 'e-wait2-end1', source: 'wait-2', target: 'end-1', type: 'plusEdge' },
-  { id: 'e-action1-end1', source: 'action-1', target: 'end-1', type: 'plusEdge' },
+  { id: 'oc-e1', source: 'trigger-1', target: 'send-1', type: 'plusEdge' },
+  { id: 'oc-e2', source: 'send-1', target: 'wait-1', type: 'plusEdge' },
+  { id: 'oc-e3', source: 'wait-1', target: 'decision-1', type: 'plusEdge' },
+  { id: 'oc-e4', source: 'decision-1', target: 'ai-1', sourceHandle: 'yes', type: 'plusEdge', data: { label: 'Opened' } },
+  { id: 'oc-e5', source: 'decision-1', target: 'send-3', sourceHandle: 'no', type: 'plusEdge', data: { label: 'Not Opened' } },
+  { id: 'oc-e6', source: 'ai-1', target: 'send-2', type: 'plusEdge' },
+  { id: 'oc-e7', source: 'send-2', target: 'end-1', type: 'plusEdge' },
+  { id: 'oc-e8', source: 'send-3', target: 'end-1', type: 'plusEdge' },
 ];
+
+/* ──────────────────────────────────────────────────────────────────────────
+ * 2. Welcome Series — onboarding for new subscribers
+ *    Trigger → Send Welcome (E+P) → Wait 1d → Send Getting Started (E)
+ *    → Wait 3d → Decision (engaged?)
+ *      Yes → Send Advanced Tips (E) → End
+ *      No  → Send Gentle Nudge (S+P) → End
+ * ────────────────────────────────────────────────────────────────────────── */
+
+const welcomeSeriesNodes: FlowNode[] = [
+  {
+    id: 'ws-trigger',
+    type: 'triggerNode',
+    position: { x: 400, y: 0 },
+    data: {
+      type: 'trigger',
+      label: 'New Subscriber',
+      subtitle: 'When someone signs up',
+      config: { event: 'user.signup', description: 'Triggered when a new user creates an account or subscribes' },
+    },
+  },
+  {
+    id: 'ws-send-welcome',
+    type: 'sendMessageNode',
+    position: { x: 400, y: 140 },
+    data: {
+      type: 'sendMessage',
+      label: 'Welcome',
+      subtitle: 'First hello + small gift',
+      config: makeSend({
+        nodeName: 'Welcome',
+        emailSubject: 'Welcome aboard 👋',
+        emailBody: "Welcome aboard — we're glad you're here. Here's a quick look at what you can do next, plus a small gift to get you started.",
+        smsBody: "Welcome! Here's 10% off your first order: WELCOME10. Tap to start: {{link}}",
+        pushTitle: 'Welcome!',
+        pushBody: "We've put together a few things to help you get started.",
+        enabledChannels: ['email', 'push'],
+      }),
+    },
+  },
+  {
+    id: 'ws-wait-1',
+    type: 'waitNode',
+    position: { x: 400, y: 280 },
+    data: {
+      type: 'wait',
+      label: 'Wait 1 Day',
+      subtitle: 'Give them time to settle in',
+      config: { duration: 1, unit: 'days' },
+    },
+  },
+  {
+    id: 'ws-send-getting-started',
+    type: 'sendMessageNode',
+    position: { x: 400, y: 420 },
+    data: {
+      type: 'sendMessage',
+      label: 'Getting Started',
+      subtitle: 'The 3 things to try first',
+      config: makeSend({
+        nodeName: 'Getting Started',
+        emailSubject: '3 quick things to try',
+        emailBody: "Now that you're set up, here are three quick things to try first. They take about a minute each — and they're the best way to see what's possible.",
+        smsBody: '',
+        pushTitle: '',
+        pushBody: '',
+        enabledChannels: ['email'],
+      }),
+    },
+  },
+  {
+    id: 'ws-wait-2',
+    type: 'waitNode',
+    position: { x: 400, y: 560 },
+    data: {
+      type: 'wait',
+      label: 'Wait 3 Days',
+      subtitle: 'See if they engage',
+      config: { duration: 3, unit: 'days' },
+    },
+  },
+  {
+    id: 'ws-decision',
+    type: 'decisionNode',
+    position: { x: 400, y: 700 },
+    data: {
+      type: 'decision',
+      label: 'Engaged?',
+      subtitle: 'Did they open the last two emails?',
+      config: { condition: 'engaged_with_emails', metric: 'engagement_rate', yesLabel: 'Engaged', noLabel: 'Not Engaged' },
+    },
+  },
+  {
+    id: 'ws-send-advanced',
+    type: 'sendMessageNode',
+    position: { x: 620, y: 860 },
+    data: {
+      type: 'sendMessage',
+      label: 'Advanced Tips',
+      subtitle: 'Power-user moves',
+      config: makeSend({
+        nodeName: 'Advanced Tips',
+        emailSubject: "You're getting the hang of it — here's what's next",
+        emailBody: "You've explored the basics. Here are a few advanced moves that long-time users love — including the one most people miss.",
+        smsBody: '',
+        pushTitle: '',
+        pushBody: '',
+        enabledChannels: ['email'],
+      }),
+    },
+  },
+  {
+    id: 'ws-send-nudge',
+    type: 'sendMessageNode',
+    position: { x: 180, y: 860 },
+    data: {
+      type: 'sendMessage',
+      label: 'Gentle Nudge',
+      subtitle: 'Re-spark interest',
+      config: makeSend({
+        nodeName: 'Gentle Nudge',
+        emailSubject: '',
+        emailBody: '',
+        smsBody: "Still curious? Here are 3 things people loved most this week: {{link}}",
+        pushTitle: 'Take a peek',
+        pushBody: '3 things our community loved this week.',
+        enabledChannels: ['sms', 'push'],
+      }),
+    },
+  },
+  {
+    id: 'ws-end',
+    type: 'endNode',
+    position: { x: 400, y: 1020 },
+    data: {
+      type: 'end',
+      label: 'End Flow',
+      subtitle: 'Welcome series complete',
+      config: { reason: 'Welcome series finished' },
+    },
+  },
+];
+
+const welcomeSeriesEdges: FlowEdge[] = [
+  { id: 'ws-e1', source: 'ws-trigger', target: 'ws-send-welcome', type: 'plusEdge' },
+  { id: 'ws-e2', source: 'ws-send-welcome', target: 'ws-wait-1', type: 'plusEdge' },
+  { id: 'ws-e3', source: 'ws-wait-1', target: 'ws-send-getting-started', type: 'plusEdge' },
+  { id: 'ws-e4', source: 'ws-send-getting-started', target: 'ws-wait-2', type: 'plusEdge' },
+  { id: 'ws-e5', source: 'ws-wait-2', target: 'ws-decision', type: 'plusEdge' },
+  { id: 'ws-e6', source: 'ws-decision', target: 'ws-send-advanced', sourceHandle: 'yes', type: 'plusEdge', data: { label: 'Engaged' } },
+  { id: 'ws-e7', source: 'ws-decision', target: 'ws-send-nudge', sourceHandle: 'no', type: 'plusEdge', data: { label: 'Not Engaged' } },
+  { id: 'ws-e8', source: 'ws-send-advanced', target: 'ws-end', type: 'plusEdge' },
+  { id: 'ws-e9', source: 'ws-send-nudge', target: 'ws-end', type: 'plusEdge' },
+];
+
+/* ──────────────────────────────────────────────────────────────────────────
+ * 3. Cart Recovery — multi-channel abandoned cart with progressive incentives
+ *    Trigger (cart abandoned) → Wait 1h → Send Reminder (E+P)
+ *    → Wait 23h → Decision (recovered?)
+ *      Yes → End
+ *      No  → Send Discount Offer (E+S+P) → Wait 24h → Decision (recovered?)
+ *               Yes → End
+ *               No  → End
+ * ────────────────────────────────────────────────────────────────────────── */
+
+const cartRecoveryNodes: FlowNode[] = [
+  {
+    id: 'cr-trigger',
+    type: 'triggerNode',
+    position: { x: 400, y: 0 },
+    data: {
+      type: 'trigger',
+      label: 'Cart Abandoned',
+      subtitle: 'When checkout is left incomplete',
+      config: { event: 'cart.abandoned', description: 'Triggered after cart inactive for 30 minutes' },
+    },
+  },
+  {
+    id: 'cr-wait-1',
+    type: 'waitNode',
+    position: { x: 400, y: 140 },
+    data: {
+      type: 'wait',
+      label: 'Wait 1 Hour',
+      subtitle: 'Give them a moment',
+      config: { duration: 1, unit: 'hours' },
+    },
+  },
+  {
+    id: 'cr-send-reminder',
+    type: 'sendMessageNode',
+    position: { x: 400, y: 280 },
+    data: {
+      type: 'sendMessage',
+      label: 'Friendly Reminder',
+      subtitle: "Your cart is waiting",
+      config: makeSend({
+        nodeName: 'Cart Reminder',
+        emailSubject: 'You left a few things behind',
+        emailBody: "You left a few things behind. They're still waiting for you — and we'll hold them for the next 48 hours.",
+        smsBody: '',
+        pushTitle: 'Cart waiting',
+        pushBody: "We're holding your cart for the next 48 hours.",
+        enabledChannels: ['email', 'push'],
+      }),
+    },
+  },
+  {
+    id: 'cr-wait-2',
+    type: 'waitNode',
+    position: { x: 400, y: 420 },
+    data: {
+      type: 'wait',
+      label: 'Wait 23 Hours',
+      subtitle: 'See if they come back on their own',
+      config: { duration: 23, unit: 'hours' },
+    },
+  },
+  {
+    id: 'cr-decision-1',
+    type: 'decisionNode',
+    position: { x: 400, y: 560 },
+    data: {
+      type: 'decision',
+      label: 'Recovered?',
+      subtitle: 'Did they complete checkout?',
+      config: { condition: 'order_completed', metric: 'recovery_rate', yesLabel: 'Recovered', noLabel: 'Still Open' },
+    },
+  },
+  {
+    id: 'cr-send-discount',
+    type: 'sendMessageNode',
+    position: { x: 180, y: 720 },
+    data: {
+      type: 'sendMessage',
+      label: 'Discount Offer',
+      subtitle: '10% off — last nudge',
+      config: makeSend({
+        nodeName: 'Cart Discount Offer',
+        emailSubject: "Save 10% if you check out today",
+        emailBody: "Don't miss out — your cart is still ready. Use code SAVE10 at checkout for 10% off, just for today.",
+        smsBody: "Last chance — 10% off your cart with SAVE10. Expires tonight: {{link}}",
+        pushTitle: '10% off your cart',
+        pushBody: "Use SAVE10 at checkout. Expires tonight.",
+      }),
+    },
+  },
+  {
+    id: 'cr-wait-3',
+    type: 'waitNode',
+    position: { x: 180, y: 860 },
+    data: {
+      type: 'wait',
+      label: 'Wait 24 Hours',
+      subtitle: 'Final window',
+      config: { duration: 24, unit: 'hours' },
+    },
+  },
+  {
+    id: 'cr-decision-2',
+    type: 'decisionNode',
+    position: { x: 180, y: 1000 },
+    data: {
+      type: 'decision',
+      label: 'Recovered?',
+      subtitle: 'Did the discount land?',
+      config: { condition: 'order_completed', metric: 'recovery_rate', yesLabel: 'Recovered', noLabel: 'No Recovery' },
+    },
+  },
+  {
+    id: 'cr-end',
+    type: 'endNode',
+    position: { x: 400, y: 1160 },
+    data: {
+      type: 'end',
+      label: 'End Flow',
+      subtitle: 'Recovery window closed',
+      config: { reason: 'Cart recovery flow finished' },
+    },
+  },
+];
+
+const cartRecoveryEdges: FlowEdge[] = [
+  { id: 'cr-e1', source: 'cr-trigger', target: 'cr-wait-1', type: 'plusEdge' },
+  { id: 'cr-e2', source: 'cr-wait-1', target: 'cr-send-reminder', type: 'plusEdge' },
+  { id: 'cr-e3', source: 'cr-send-reminder', target: 'cr-wait-2', type: 'plusEdge' },
+  { id: 'cr-e4', source: 'cr-wait-2', target: 'cr-decision-1', type: 'plusEdge' },
+  { id: 'cr-e5', source: 'cr-decision-1', target: 'cr-end', sourceHandle: 'yes', type: 'plusEdge', data: { label: 'Recovered' } },
+  { id: 'cr-e6', source: 'cr-decision-1', target: 'cr-send-discount', sourceHandle: 'no', type: 'plusEdge', data: { label: 'Still Open' } },
+  { id: 'cr-e7', source: 'cr-send-discount', target: 'cr-wait-3', type: 'plusEdge' },
+  { id: 'cr-e8', source: 'cr-wait-3', target: 'cr-decision-2', type: 'plusEdge' },
+  { id: 'cr-e9', source: 'cr-decision-2', target: 'cr-end', sourceHandle: 'yes', type: 'plusEdge', data: { label: 'Recovered' } },
+  { id: 'cr-e10', source: 'cr-decision-2', target: 'cr-end', sourceHandle: 'no', type: 'plusEdge', data: { label: 'No Recovery' } },
+];
+
+/* ─── Templates list ──────────────────────────────────────────────────────── */
 
 export const templates: FlowTemplate[] = [
   {
     id: 'tpl-order-confirmation',
     name: 'Order Confirmation',
-    description: 'Automated post-purchase engagement: confirm order, wait, then branch based on email opens to request reviews or re-engage via push.',
+    description: 'Confirm the order, wait, then branch on opens to request a review or re-engage with a delivery check-in.',
     lob: 'Commerce',
     icon: 'cart',
     nodes: orderConfirmationNodes,
@@ -171,12 +483,22 @@ export const templates: FlowTemplate[] = [
   {
     id: 'tpl-welcome-series',
     name: 'Welcome Series',
-    description: 'Onboard new customers with a 3-email series introducing your brand, products, and a first-purchase incentive.',
+    description: 'Three-touch onboarding for new subscribers — welcome with a small gift, getting started tips, then advanced moves or a gentle nudge.',
     lob: 'Marketing',
     icon: 'hello-world',
-    nodes: [],
-    edges: [],
+    nodes: welcomeSeriesNodes,
+    edges: welcomeSeriesEdges,
     estimatedAudience: 8_500,
+  },
+  {
+    id: 'tpl-cart-abandonment',
+    name: 'Cart Recovery',
+    description: 'Recover abandoned carts in two waves: a friendly reminder, then a 10%-off nudge if they still haven\'t come back.',
+    lob: 'Commerce',
+    icon: 'cart-full',
+    nodes: cartRecoveryNodes,
+    edges: cartRecoveryEdges,
+    estimatedAudience: 22_000,
   },
   {
     id: 'tpl-lead-nurture',
@@ -198,19 +520,12 @@ export const templates: FlowTemplate[] = [
     edges: [],
     estimatedAudience: 5_800,
   },
-  {
-    id: 'tpl-cart-abandonment',
-    name: 'Cart Abandonment',
-    description: 'Recover abandoned carts with timed reminders, discount offers, and push notifications.',
-    lob: 'Commerce',
-    icon: 'cart-full',
-    nodes: [],
-    edges: [],
-    estimatedAudience: 22_000,
-  },
 ];
 
-// ── AI-First Orchestration ─────────────────────────────────────────────────
+/* ──────────────────────────────────────────────────────────────────────────
+ * AI-First Orchestration — kept for the existing demo flow in flows.ts.
+ * Not part of the keyword router. Long-form, big graph.
+ * ────────────────────────────────────────────────────────────────────────── */
 
 const aiFirstOrchestrationNodes: FlowNode[] = [
   {
@@ -220,7 +535,7 @@ const aiFirstOrchestrationNodes: FlowNode[] = [
     data: {
       type: 'trigger',
       label: 'Sales Rep Prompts Joule',
-      subtitle: 'Tom asks Joule: find or create a Q2 enterprise re-engagement',
+      subtitle: 'Ryan asks Joule: find or create a Q2 enterprise re-engagement',
       config: { event: 'joule.engagement_request', description: 'Sales rep submits an engagement request via Joule' },
     },
   },
@@ -246,14 +561,13 @@ const aiFirstOrchestrationNodes: FlowNode[] = [
       config: { condition: 'matching_flow_exists', yesLabel: 'Found', noLabel: 'No Match' },
     },
   },
-  // decision-1 YES (Found) — Tom activates existing flow (RIGHT branch)
   {
     id: 'afo-action-1',
     type: 'performActionNode',
     position: { x: 650, y: 440 },
     data: {
       type: 'performAction',
-      label: 'Tom Activates Existing Flow',
+      label: 'Ryan Activates Existing Flow',
       subtitle: 'Sales Rep activates the matched flow for 320 accounts',
       config: { actionType: 'activate_existing_flow', description: 'Joule activates the matched engagement flow directly from CRM' },
     },
@@ -266,224 +580,7 @@ const aiFirstOrchestrationNodes: FlowNode[] = [
       type: 'end',
       label: 'Flow Live',
       subtitle: 'Engagement running — no new flow needed',
-      config: { reason: 'Existing flow matched and activated' },
-    },
-  },
-  // decision-1 NO (No Match) — Joule drafts a brief, then sends to Lisa (LEFT branch)
-  {
-    id: 'afo-ai-brief',
-    type: 'aiAssistantNode',
-    position: { x: 150, y: 440 },
-    data: {
-      type: 'aiAssistant',
-      label: 'Joule Drafts Engagement Brief',
-      subtitle: 'Joule compiles a structured brief: goal, target segment, and proposed approach',
-      config: { model: 'SAP AI Core', task: 'Draft engagement brief from sales rep request', prompt: 'Summarise the sales rep intent, target client segment (inactive 6+ months), proposed engagement approach, and expected outcomes into a structured brief for management review' },
-    },
-  },
-  {
-    id: 'afo-action-2',
-    type: 'performActionNode',
-    position: { x: 150, y: 580 },
-    data: {
-      type: 'performAction',
-      label: 'Brief Sent to Lisa for Approval',
-      subtitle: "Joule submits the engagement brief to the Sales Manager for sign-off",
-      config: { actionType: 'submit_approval_request', description: 'Engagement brief forwarded to sales manager for review and approval' },
-    },
-  },
-  {
-    id: 'afo-decision-2',
-    type: 'decisionNode',
-    position: { x: 150, y: 720 },
-    data: {
-      type: 'decision',
-      label: 'Lisa Approves the Brief?',
-      subtitle: 'Sales Manager reviews the engagement brief and decides',
-      config: { condition: 'manager_approval', yesLabel: 'Approved', noLabel: 'Rejected' },
-    },
-  },
-  // decision-2 NO — Lisa rejects, Tom notified
-  {
-    id: 'afo-send-1',
-    type: 'performActionNode',
-    position: { x: 0, y: 880 },
-    data: {
-      type: 'performAction',
-      label: 'Tom Notified: Brief Declined',
-      subtitle: 'Joule informs Tom that the engagement brief was not approved',
-      config: { actionType: 'notify_requester', description: 'Tom is informed the brief was declined and can revise and resubmit' },
-    },
-  },
-  {
-    id: 'afo-end-2',
-    type: 'endNode',
-    position: { x: 0, y: 1020 },
-    data: {
-      type: 'end',
-      label: 'Brief Declined',
-      subtitle: 'Tom can revise his request and resubmit',
-      config: { reason: 'Manager rejected engagement brief' },
-    },
-  },
-  // decision-2 YES — brief approved, sent to Richard as task
-  {
-    id: 'afo-ai-2',
-    type: 'performActionNode',
-    position: { x: 300, y: 880 },
-    data: {
-      type: 'performAction',
-      label: 'Brief Assigned to Richard',
-      subtitle: 'Approved brief lands in Marketing as a task to create the engagement flow',
-      config: { actionType: 'assign_brief_to_marketing', description: 'The approved engagement brief is forwarded to the Marketing Manager as a task to build the flow' },
-    },
-  },
-  {
-    id: 'afo-wait-1',
-    type: 'performActionNode',
-    position: { x: 300, y: 1020 },
-    data: {
-      type: 'performAction',
-      label: 'Richard Starts AI Flow Generation',
-      subtitle: 'Marketing Manager reviews the brief and triggers the AI agent in Orchestration Studio',
-      config: { actionType: 'trigger_ai_generation', description: 'Richard reviews the brief, confirms the scope, and starts the AI flow generation agent' },
-    },
-  },
-  {
-    id: 'afo-ai-gen',
-    type: 'aiAssistantNode',
-    position: { x: 300, y: 1160 },
-    data: {
-      type: 'aiAssistant',
-      label: 'AI Generates Engagement Flow',
-      subtitle: 'AI agent builds the full flow structure and drafts message content from the brief',
-      config: { model: 'SAP AI Core', task: 'Generate engagement flow and message content from brief', prompt: 'Build a personalised re-engagement flow for clients inactive 6+ months: structure, timing, email and SMS content tailored to the approved brief' },
-    },
-  },
-  {
-    id: 'afo-decision-3',
-    type: 'decisionNode',
-    position: { x: 300, y: 1300 },
-    data: {
-      type: 'decision',
-      label: 'Richard Happy with the Flow?',
-      subtitle: 'Richard reviews the AI-generated flow and decides if it is ready',
-      config: { condition: 'flow_approved_by_marketing', yesLabel: 'Approved', noLabel: 'Needs Revision' },
-    },
-  },
-  // decision-3 NO — Richard needs changes, sends back for revision
-  {
-    id: 'afo-action-no3',
-    type: 'performActionNode',
-    position: { x: 100, y: 1460 },
-    data: {
-      type: 'performAction',
-      label: 'Richard Requests Revision',
-      subtitle: 'Adds comments and sends flow back for AI re-generation',
-      config: { actionType: 'request_revision', description: 'Richard annotates what needs to change and triggers a revision cycle' },
-    },
-  },
-  {
-    id: 'afo-end-3',
-    type: 'endNode',
-    position: { x: 100, y: 1600 },
-    data: {
-      type: 'end',
-      label: 'Revision in Progress',
-      subtitle: 'Flow returns to Richard after revisions are complete',
-      config: { reason: 'Flow revision cycle initiated' },
-    },
-  },
-  // decision-3 YES — task created for Agnes, then Agnes reviews messages
-  {
-    id: 'afo-action-task',
-    type: 'performActionNode',
-    position: { x: 500, y: 1460 },
-    data: {
-      type: 'performAction',
-      label: 'Finalize messages task created',
-      subtitle: 'Task for Agnes',
-      config: { actionType: 'create_task', description: 'A task is created in the system for Agnes to finalize the pre-generated message content' },
-    },
-  },
-  {
-    id: 'afo-send-2',
-    type: 'performActionNode',
-    position: { x: 500, y: 1600 },
-    data: {
-      type: 'performAction',
-      label: 'Agnes Finalizes Message Content',
-      subtitle: 'Content Editor reviews and approves the AI-drafted email and SMS copy',
-      config: { actionType: 'content_review', description: 'Agnes opens the pre-generated message drafts in Orchestration Studio and finalizes the copy for email and SMS channels' },
-    },
-  },
-  {
-    id: 'afo-action-3',
-    type: 'performActionNode',
-    position: { x: 500, y: 1740 },
-    data: {
-      type: 'performAction',
-      label: 'Richard Approves Finalized Flow',
-      subtitle: 'Marketing Manager gives final sign-off on flow logic and message content',
-      config: { actionType: 'flow_final_approval', description: 'Richard reviews the complete flow with Agnes\'s finalized messages and approves it for activation' },
-    },
-  },
-  // Lisa reviews and decides — single step replaces the previous redundant action+decision pair
-  {
-    id: 'afo-decision-4',
-    type: 'decisionNode',
-    position: { x: 500, y: 1880 },
-    data: {
-      type: 'decision',
-      label: 'Lisa Approves for Activation?',
-      subtitle: 'Sales Manager reviews the flow summary in CRM and gives the final go-ahead',
-      config: { condition: 'lisa_final_approval', yesLabel: 'Approved', noLabel: 'Needs Changes' },
-    },
-  },
-  // decision-4 YES — enable flow and Tom activates (RIGHT branch)
-  {
-    id: 'afo-action-enable',
-    type: 'performActionNode',
-    position: { x: 700, y: 2040 },
-    data: {
-      type: 'performAction',
-      label: 'Flow Enabled for Organisation',
-      subtitle: 'Flow is marked active and made available for the target LoB',
-      config: { actionType: 'flow_marked_eligible', description: 'Flow is marked as eligible and enabled for the target organisation and line of business' },
-    },
-  },
-  {
-    id: 'afo-action-5',
-    type: 'performActionNode',
-    position: { x: 700, y: 2180 },
-    data: {
-      type: 'performAction',
-      label: 'Tom Activates Flow',
-      subtitle: 'Sales Rep activates — 320 enterprise accounts enter the journey',
-      config: { actionType: 'flow_activation', description: 'Sales Rep activates the newly created engagement flow from CRM' },
-    },
-  },
-  {
-    id: 'afo-end-4',
-    type: 'endNode',
-    position: { x: 700, y: 2320 },
-    data: {
-      type: 'end',
-      label: 'Flow Live',
-      subtitle: 'AI-first orchestration complete — engagement running',
-      config: { reason: 'Flow successfully created and activated' },
-    },
-  },
-  // decision-4 NO — change request back to Richard (LEFT branch)
-  {
-    id: 'afo-action-change',
-    type: 'performActionNode',
-    position: { x: 300, y: 2040 },
-    data: {
-      type: 'performAction',
-      label: 'Lisa Sends Change Request to Richard',
-      subtitle: 'Lisa annotates feedback and returns flow to Marketing for revision',
-      config: { actionType: 'change_request', description: 'Lisa sends a change request back to Richard with her feedback on the flow' },
+      config: { reason: 'Existing flow activated' },
     },
   },
 ];
@@ -491,50 +588,17 @@ const aiFirstOrchestrationNodes: FlowNode[] = [
 const aiFirstOrchestrationEdges: FlowEdge[] = [
   { id: 'afo-e1', source: 'afo-trigger', target: 'afo-ai-1', type: 'plusEdge' },
   { id: 'afo-e2', source: 'afo-ai-1', target: 'afo-decision-1', type: 'plusEdge' },
-  // decision-1 YES (Found) → Tom activates existing flow (right branch)
-  { id: 'afo-e4b', source: 'afo-decision-1', target: 'afo-action-1', sourceHandle: 'yes', type: 'plusEdge', data: { label: 'Found' } },
+  { id: 'afo-e3', source: 'afo-decision-1', target: 'afo-action-1', sourceHandle: 'yes', type: 'plusEdge', data: { label: 'Found' } },
   { id: 'afo-e4', source: 'afo-action-1', target: 'afo-end-1', type: 'plusEdge' },
-  // decision-1 NO (No Match) → Joule drafts brief → sent to Lisa (left branch)
-  { id: 'afo-e3', source: 'afo-decision-1', target: 'afo-ai-brief', sourceHandle: 'no', type: 'plusEdge', data: { label: 'No Match' } },
-  { id: 'afo-e3b', source: 'afo-ai-brief', target: 'afo-action-2', type: 'plusEdge' },
-  { id: 'afo-e6', source: 'afo-action-2', target: 'afo-decision-2', type: 'plusEdge' },
-  // decision-2 YES (Approved) → AI generates flow (right branch)
-  { id: 'afo-e9', source: 'afo-decision-2', target: 'afo-ai-2', sourceHandle: 'yes', type: 'plusEdge', data: { label: 'Approved' } },
-  { id: 'afo-e10', source: 'afo-ai-2', target: 'afo-wait-1', type: 'plusEdge' },
-  { id: 'afo-e11', source: 'afo-wait-1', target: 'afo-ai-gen', type: 'plusEdge' },
-  { id: 'afo-e11b', source: 'afo-ai-gen', target: 'afo-decision-3', type: 'plusEdge' },
-  // decision-2 NO (Rejected) → Tom notified (left branch)
-  { id: 'afo-e7', source: 'afo-decision-2', target: 'afo-send-1', sourceHandle: 'no', type: 'plusEdge', data: { label: 'Rejected' } },
-  { id: 'afo-e8', source: 'afo-send-1', target: 'afo-end-2', type: 'plusEdge' },
-  // decision-3 YES (Approved) → task for Agnes → Agnes reviews → Richard approves (right branch)
-  { id: 'afo-e14', source: 'afo-decision-3', target: 'afo-action-task', sourceHandle: 'yes', type: 'plusEdge', data: { label: 'Approved' } },
-  { id: 'afo-e15', source: 'afo-action-task', target: 'afo-send-2', type: 'plusEdge' },
-  { id: 'afo-e16', source: 'afo-send-2', target: 'afo-action-3', type: 'plusEdge' },
-  { id: 'afo-e17', source: 'afo-action-3', target: 'afo-decision-4', type: 'plusEdge' },
-  // decision-3 NO (Needs Revision) → Richard requests revision (left branch)
-  { id: 'afo-e12', source: 'afo-decision-3', target: 'afo-action-no3', sourceHandle: 'no', type: 'plusEdge', data: { label: 'Needs Revision' } },
-  { id: 'afo-e13', source: 'afo-action-no3', target: 'afo-end-3', type: 'plusEdge' },
-  // decision-4 YES (Approved) → enable flow → Tom activates → Flow Live (right branch)
-  { id: 'afo-e19', source: 'afo-decision-4', target: 'afo-action-enable', sourceHandle: 'yes', type: 'plusEdge', data: { label: 'Approved' } },
-  { id: 'afo-e20', source: 'afo-action-enable', target: 'afo-action-5', type: 'plusEdge' },
-  { id: 'afo-e21', source: 'afo-action-5', target: 'afo-end-4', type: 'plusEdge' },
-  // decision-4 NO (Needs Changes) → Lisa sends change request back to Richard → Richard revises (loop)
-  { id: 'afo-e22', source: 'afo-decision-4', target: 'afo-action-change', sourceHandle: 'no', type: 'plusEdge', data: { label: 'Needs Changes' } },
-  { id: 'afo-e23', source: 'afo-action-change', target: 'afo-action-3', type: 'plusEdge', data: { label: 'Revise & Resubmit', backEdge: true } },
 ];
 
-// Re-export templates with the new AI-First Orchestration entry appended
-// (exported separately so flows.ts can reference the nodes/edges directly)
 export const aiFirstOrchestrationTemplate = {
   id: 'tpl-ai-orchestration',
   name: 'AI-First Orchestration',
-  description: 'Cross-functional engagement request flow: Sales Rep prompts Joule → manager approval → AI pre-generates flow → Marketing team reviews → activation. Demonstrates AI-assisted cross-system orchestration.',
+  description: 'Cross-functional engagement request flow: Sales Rep prompts Joule → AI searches → activates or creates.',
   lob: 'Sales' as const,
   icon: 'business-objects-experience',
   nodes: aiFirstOrchestrationNodes,
   edges: aiFirstOrchestrationEdges,
   estimatedAudience: 320,
 };
-
-// Register in the templates array
-templates.push(aiFirstOrchestrationTemplate);

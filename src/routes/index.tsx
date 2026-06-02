@@ -16,11 +16,13 @@ import ChannelEditor from '@/pages/ChannelEditor/ChannelEditor';
 import FlowSimulation from '@/pages/FlowSimulation/FlowSimulation';
 import Analytics from '@/pages/Analytics/Analytics';
 import SystemMap from '@/pages/SystemMap/SystemMap';
+import JoulePage from '@/pages/Joule/JoulePage';
 
 export default function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<Dashboard />} />
+      <Route path="/joule" element={<JoulePage />} />
       <Route path="/analytics" element={<Analytics />} />
       <Route path="/flows" element={<EngagementFlows />} />
       <Route path="/flows/:id" element={<FlowDisplay />} />
@@ -37,6 +39,7 @@ export default function AppRoutes() {
       <Route path="/asset-library/media" element={<MediaPage />} />
       <Route path="/asset-library/snippets" element={<SnippetsPage />} />
       <Route path="/system-map" element={<SystemMap />} />
+      <Route path="/system-map/focus" element={<SystemMap />} />
     </Routes>
   );
 }

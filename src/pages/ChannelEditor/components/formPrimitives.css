@@ -1,0 +1,276 @@
+/* ─── Form sections ──────────────────────────────────────── */
+
+.formSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(34, 53, 72, 0.06);
+}
+
+.formSection:last-child {
+  border-bottom: none;
+}
+
+.formSection:first-child {
+  padding-top: 0;
+}
+
+.formSectionTitle {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--sapContent_LabelColor, #5b738b);
+}
+
+.formSectionBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ─── Field ──────────────────────────────────────────────── */
+
+.formField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.formField--narrow {
+  max-width: 260px;
+}
+
+.formField--full {
+  max-width: 100%;
+}
+
+.formFieldLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--sapTextColor, #1d2d3e);
+  user-select: none;
+}
+
+.formFieldRequired {
+  color: var(--sapNegativeColor, #bb0000);
+  font-weight: 700;
+}
+
+.formFieldOptional {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--sapContent_LabelColor, #5b738b);
+}
+
+.formFieldHelper {
+  display: inline-flex;
+  color: var(--sapContent_LabelColor, #5b738b);
+  cursor: help;
+}
+
+.formFieldHelper [ui5-icon] {
+  font-size: 0.75rem;
+}
+
+.formFieldHelperText {
+  font-size: 0.75rem;
+  color: var(--sapContent_LabelColor, #5b738b);
+  line-height: 1.4;
+}
+
+/* ─── Text input / textarea ──────────────────────────────── */
+
+.formTextInput,
+.formTextArea {
+  width: 100%;
+  border: 1px solid rgba(34, 53, 72, 0.18);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 0.875rem;
+  color: var(--sapTextColor, #1d2d3e);
+  background: #fff;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  box-sizing: border-box;
+}
+
+.formTextInput {
+  height: 36px;
+}
+
+.formTextArea {
+  resize: vertical;
+  min-height: 80px;
+  line-height: 1.5;
+}
+
+.formTextInput:hover,
+.formTextArea:hover {
+  border-color: rgba(34, 53, 72, 0.32);
+}
+
+.formTextInput:focus,
+.formTextArea:focus {
+  border-color: var(--sapBrandColor, #0070f2);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sapBrandColor, #0070f2) 22%, transparent);
+}
+
+.formTextInput::placeholder,
+.formTextArea::placeholder {
+  color: var(--sapContent_LabelColor, #5b738b);
+}
+
+/* ─── Color select ───────────────────────────────────────── */
+
+.colorSelect {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border: 1px solid rgba(34, 53, 72, 0.18);
+  border-radius: 6px;
+  height: 36px;
+  padding: 0 36px 0 8px;
+  gap: 8px;
+}
+
+.colorSelect:hover {
+  border-color: rgba(34, 53, 72, 0.32);
+}
+
+.colorSelectSwatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1px solid rgba(34, 53, 72, 0.12);
+  flex-shrink: 0;
+}
+
+.colorSelectInput {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-size: 0.875rem;
+  color: var(--sapTextColor, #1d2d3e);
+  appearance: none;
+  outline: none;
+  font-family: inherit;
+  padding: 0;
+  cursor: pointer;
+}
+
+.colorSelectChevron {
+  position: absolute;
+  right: 12px;
+  font-size: 0.6875rem;
+  color: var(--sapContent_LabelColor, #5b738b);
+  pointer-events: none;
+}
+
+/* ─── Plain select ───────────────────────────────────────── */
+
+.plainSelect {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border: 1px solid rgba(34, 53, 72, 0.18);
+  border-radius: 6px;
+  height: 36px;
+}
+
+.plainSelect:hover {
+  border-color: rgba(34, 53, 72, 0.32);
+}
+
+.plainSelectInput {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-size: 0.875rem;
+  color: var(--sapTextColor, #1d2d3e);
+  appearance: none;
+  outline: none;
+  font-family: inherit;
+  padding: 0 36px 0 12px;
+  cursor: pointer;
+  height: 100%;
+}
+
+.plainSelectChevron {
+  position: absolute;
+  right: 12px;
+  font-size: 0.6875rem;
+  color: var(--sapContent_LabelColor, #5b738b);
+  pointer-events: none;
+}
+
+/* ─── Checkbox list ──────────────────────────────────────── */
+
+.checkboxList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.checkboxListRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.875rem;
+  color: var(--sapTextColor, #1d2d3e);
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkboxListRow input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--sapBrandColor, #0070f2);
+}
+
+/* ─── Save block button ──────────────────────────────────── */
+
+.saveBlockBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0, 112, 242, 0.06);
+  color: var(--sapBrandColor, #0070f2);
+  border: 1px solid rgba(0, 112, 242, 0.24);
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  align-self: flex-start;
+  transition: background 0.15s ease;
+}
+
+.saveBlockBtn:hover {
+  background: rgba(0, 112, 242, 0.12);
+}
+
+.saveBlockBtn [ui5-icon] {
+  font-size: 0.875rem;
+}
+
+.formFieldOver {
+  color: var(--sapNegativeColor, #bb0000);
+  font-weight: 600;
+}
+
+.formFieldSegments {
+  color: var(--sapWarningColor, #e76500);
+  font-weight: 600;
+}

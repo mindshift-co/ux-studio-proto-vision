@@ -1,9 +1,51 @@
 import type { EmailBlock, EditableRegion, EditableBlock } from '@/types/channelContent';
 import type { ChannelContent, MessageChannel } from '@/types/node';
 
+const EDITABLE_TYPES: EmailBlock['type'][] = ['header', 'text', 'button', 'hero', 'productCard', 'productRecs', 'quote'];
+
 /** Returns true if the block type supports editable text. */
 function isEditableBlock(block: EmailBlock): block is EditableBlock {
-  return block.type === 'header' || block.type === 'text' || block.type === 'button';
+  return EDITABLE_TYPES.includes(block.type);
+}
+
+/** The primary editable text on a composite/primitive block. */
+function blockPrimaryText(block: EditableBlock): string {
+  switch (block.type) {
+    case 'header':
+    case 'text':
+    case 'button':
+      return block.text;
+    case 'hero':
+      return block.heading;
+    case 'productCard':
+      return block.title;
+    case 'productRecs':
+      return block.heading;
+    case 'quote':
+      return block.quote;
+    default:
+      return '';
+  }
+}
+
+/** Apply a new primary text value to a block. */
+function applyPrimaryText(block: EmailBlock, newValue: string): EmailBlock {
+  switch (block.type) {
+    case 'header':
+    case 'text':
+    case 'button':
+      return { ...block, text: newValue };
+    case 'hero':
+      return { ...block, heading: newValue };
+    case 'productCard':
+      return { ...block, title: newValue };
+    case 'productRecs':
+      return { ...block, heading: newValue };
+    case 'quote':
+      return { ...block, quote: newValue };
+    default:
+      return block;
+  }
 }
 
 /**
@@ -19,8 +61,8 @@ export function extractEditableRegionsFromBlocks(blocks: EmailBlock[]): Editable
     regions.push({
       editableId: block.editableId,
       label: block.editableLabel || block.editableId,
-      value: block.text,
-      fieldType: block.type === 'text' ? 'textarea' : 'text',
+      value: blockPrimaryText(block),
+      fieldType: block.type === 'text' || block.type === 'quote' ? 'textarea' : 'text',
     });
   }
 
@@ -114,11 +156,8 @@ export function syncEditableValueToContent(
   // Sync to email blocks
   if (content.blocks) {
     updated.blocks = content.blocks.map((block) => {
-      if (
-        (block.type === 'header' || block.type === 'text' || block.type === 'button') &&
-        block.editableId === editableId
-      ) {
-        return { ...block, text: newValue };
+      if (isEditableBlock(block) && block.editableId === editableId) {
+        return applyPrimaryText(block, newValue);
       }
       return block;
     });

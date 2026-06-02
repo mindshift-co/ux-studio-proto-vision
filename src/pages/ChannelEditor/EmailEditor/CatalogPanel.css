@@ -1,0 +1,126 @@
+/* ─── Catalog search ─── */
+
+.catalogSearch {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.catalogSearchIcon {
+  position: absolute;
+  left: 12px;
+  font-size: 0.875rem;
+  color: var(--sapContent_LabelColor, #5b738b);
+  pointer-events: none;
+}
+
+.catalogSearchInput {
+  flex: 1;
+  height: 36px;
+  border: 1px solid rgba(34, 53, 72, 0.18);
+  border-radius: 6px;
+  padding: 0 12px 0 36px;
+  font-size: 0.875rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  background: #fff;
+}
+
+.catalogSearchInput:focus {
+  border-color: var(--sapBrandColor, #0070f2);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sapBrandColor, #0070f2) 22%, transparent);
+}
+
+/* ─── Accordion ─── */
+
+.catalogAccordion {
+  display: flex;
+  flex-direction: column;
+  margin-top: 16px;
+}
+
+.catalogAccordionItem {
+  border-bottom: 1px solid rgba(34, 53, 72, 0.08);
+}
+
+.catalogAccordionItem:last-child {
+  border-bottom: none;
+}
+
+.catalogAccordionHeader {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 4px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  color: var(--sapTextColor, #1d2d3e);
+}
+
+.catalogAccordionChevron {
+  font-size: 0.6875rem;
+  color: var(--sapContent_LabelColor, #5b738b);
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.catalogAccordionOpen .catalogAccordionChevron {
+  transform: rotate(90deg);
+}
+
+.catalogAccordionTitle {
+  flex: 1;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.catalogAccordionCount {
+  font-size: 0.75rem;
+  color: var(--sapContent_LabelColor, #5b738b);
+  background: rgba(34, 53, 72, 0.06);
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.catalogAccordionBody {
+  padding: 4px 4px 16px;
+}
+
+.catalogAccordionEmpty {
+  padding: 12px 0;
+  font-size: 0.8125rem;
+  color: var(--sapContent_LabelColor, #5b738b);
+  font-style: italic;
+}
+
+/* ─── Grid ─── */
+
+.catalogGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* ─── Empty state (search no match) ─── */
+
+.catalogEmpty {
+  padding: 24px;
+  text-align: center;
+  color: var(--sapContent_LabelColor, #5b738b);
+  font-size: 0.875rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.catalogEmpty [ui5-icon] {
+  font-size: 1.5rem;
+  opacity: 0.5;
+}

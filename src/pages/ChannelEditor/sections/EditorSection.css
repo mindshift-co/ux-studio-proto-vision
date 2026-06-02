@@ -1,0 +1,50 @@
+.editorSection {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(34, 53, 72, 0.06), 0 0 0 1px rgba(34, 53, 72, 0.06);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0; /* allow inner scroll */
+}
+
+.editorSectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(34, 53, 72, 0.08);
+  flex-shrink: 0;
+}
+
+.editorSectionTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--sapTextColor, #1d2d3e);
+  letter-spacing: -0.01em;
+}
+
+.editorSectionHeaderRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.editorSectionSubHeader {
+  padding: 12px 20px;
+  border-bottom: 1px solid rgba(34, 53, 72, 0.06);
+  flex-shrink: 0;
+}
+
+.editorSectionBody {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  min-height: 0;
+}
+
+.editorSectionBody--noPadding {
+  padding: 0;
+}

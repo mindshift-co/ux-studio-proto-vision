@@ -1,0 +1,180 @@
+/* ─── Subject line ─── */
+
+.editPanelSubject {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(34, 53, 72, 0.08);
+  margin-bottom: 8px;
+}
+
+.editPanelSubjectLabel {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--sapTextColor, #1d2d3e);
+}
+
+.editPanelSubjectInput {
+  width: 100%;
+  height: 36px;
+  border: 1px solid rgba(34, 53, 72, 0.18);
+  border-radius: 6px;
+  padding: 0 12px;
+  font-size: 0.875rem;
+  font-family: inherit;
+  outline: none;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.editPanelSubjectInput:focus {
+  border-color: var(--sapBrandColor, #0070f2);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sapBrandColor, #0070f2) 22%, transparent);
+}
+
+/* ─── Accordion ─── */
+
+.editPanelAccordion {
+  display: flex;
+  flex-direction: column;
+}
+
+.editPanelItem {
+  border-bottom: 1px solid rgba(34, 53, 72, 0.08);
+}
+
+.editPanelItem:last-child {
+  border-bottom: none;
+}
+
+.editPanelItemHeader {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 8px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  color: var(--sapTextColor, #1d2d3e);
+  border-radius: 8px;
+  transition: background 0.15s ease;
+}
+
+.editPanelItemHeader:hover {
+  background: rgba(34, 53, 72, 0.03);
+}
+
+.editPanelItemOpen .editPanelItemHeader {
+  background: rgba(0, 112, 242, 0.04);
+  cursor: default;
+}
+
+.editPanelItemChevron {
+  font-size: 0.6875rem;
+  color: var(--sapContent_LabelColor, #5b738b);
+  flex-shrink: 0;
+}
+
+.editPanelItemIcon {
+  font-size: 0.875rem;
+  color: var(--sapContent_LabelColor, #5b738b);
+  flex-shrink: 0;
+}
+
+.editPanelItemOpen .editPanelItemIcon {
+  color: var(--sapBrandColor, #0070f2);
+}
+
+.editPanelItemTitle {
+  flex: 1;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.editPanelItemKind {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--sapContent_LabelColor, #5b738b);
+  background: rgba(34, 53, 72, 0.06);
+  padding: 2px 8px;
+  border-radius: 10px;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.editPanelItemLock {
+  font-size: 0.875rem;
+  color: rgba(34, 53, 72, 0.32);
+  flex-shrink: 0;
+}
+
+/* Action toolbar (only visible on selected item) */
+.editPanelItemActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.editPanelIconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--sapContent_LabelColor, #5b738b);
+  transition: background 0.15s ease;
+}
+
+.editPanelIconBtn:hover:not(:disabled) {
+  background: rgba(34, 53, 72, 0.06);
+  color: var(--sapTextColor, #1d2d3e);
+}
+
+.editPanelIconBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.editPanelIconBtn [ui5-icon] {
+  font-size: 0.75rem;
+}
+
+.editPanelIconBtnDanger:hover:not(:disabled) {
+  background: rgba(187, 0, 0, 0.08);
+  color: var(--sapNegativeColor, #bb0000);
+}
+
+/* Body of the open item */
+.editPanelItemBody {
+  padding: 4px 8px 16px 38px;
+}
+
+/* Empty state */
+.editPanelEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--sapContent_LabelColor, #5b738b);
+  font-size: 0.875rem;
+}
+
+.editPanelEmpty [ui5-icon] {
+  font-size: 1.5rem;
+  opacity: 0.5;
+}

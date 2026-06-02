@@ -1,0 +1,58 @@
+.previewDeviceToggle {
+  display: inline-flex;
+  background: rgba(34, 53, 72, 0.05);
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.previewDeviceBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--sapContent_LabelColor, #5b738b);
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.previewDeviceBtn [ui5-icon] {
+  font-size: 0.75rem;
+}
+
+.previewDeviceBtn:hover:not(.previewDeviceBtnActive) {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.previewDeviceBtnActive {
+  background: #fff;
+  color: var(--sapTextColor, #1d2d3e);
+  box-shadow: 0 1px 3px rgba(34, 53, 72, 0.1);
+}
+
+/* Body — scrollable container that scales the preview to fit */
+.previewSectionBody {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  background: linear-gradient(180deg, #f8f9fb 0%, #eef1f6 100%);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.previewSectionScale {
+  width: 100%;
+  max-width: 600px;
+}
+
+/* When mobile, narrow the column */
+.previewSectionBody--mobile .previewSectionScale {
+  max-width: 360px;
+}

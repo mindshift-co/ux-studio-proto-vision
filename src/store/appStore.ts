@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { BrandConfig } from '@/types/brand';
-import type { EngagementFlow, FlowTemplate } from '@/types/flow';
+import type { EngagementFlow, FlowEdge, FlowNode, FlowTemplate } from '@/types/flow';
 import { defaultBrand } from '@/mock/brand';
 import { flows as mockFlows } from '@/mock/flows';
 import { templates as mockTemplates } from '@/mock/templates';
@@ -16,6 +16,7 @@ interface AppStoreState {
   setBrand: (brand: Partial<BrandConfig>) => void;
   updateFlowStatus: (id: string, status: EngagementFlow['status']) => void;
   addFlow: (flow: EngagementFlow) => void;
+  updateFlow: (id: string, nodes: FlowNode[], edges: FlowEdge[]) => void;
   toggleSideNav: () => void;
   setJouleOpen: (open: boolean) => void;
   setJouleInitialPrompt: (prompt: string) => void;
@@ -40,6 +41,15 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     }),
 
   addFlow: (flow) => set({ flows: [flow, ...get().flows] }),
+
+  updateFlow: (id, nodes, edges) =>
+    set({
+      flows: get().flows.map((f) =>
+        f.id === id
+          ? { ...f, nodes, edges, lastModified: new Date().toISOString().slice(0, 10) }
+          : f,
+      ),
+    }),
 
   toggleSideNav: () =>
     set({ sideNavCollapsed: !get().sideNavCollapsed }),

@@ -1,0 +1,365 @@
+/* ─── Channel-true inline previews ──────────────────────── */
+
+.channelInlinePreview {
+  display: block;
+  width: 100%;
+  background: linear-gradient(180deg, #f4f6f9 0%, #e9eef4 100%);
+  border-radius: 12px;
+  padding: 16px 12px;
+}
+
+/* ── Email ──────────────────────────────────────────────── */
+.emailClientFrame {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(34, 53, 72, 0.1);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Compact variant clamps height for the SendMessage panel right-rail use. */
+.channelInlinePreview--compact .emailClientFrame {
+  max-height: 280px;
+}
+
+/* Full variant grows naturally so all blocks render in the page-level preview. */
+.channelInlinePreview--full .emailClientFrame {
+  max-height: none;
+}
+
+.emailClientHeader {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  border-bottom: 1px solid #eef0f3;
+  align-items: flex-start;
+}
+
+.emailClientAvatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0070f2, #4ba3f5);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.875rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.emailClientHeaderText {
+  flex: 1;
+  min-width: 0;
+}
+
+.emailClientFromLine {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8125rem;
+  color: #1d2d3e;
+  margin-bottom: 2px;
+}
+
+.emailClientTimestamp {
+  color: #5b738b;
+  font-weight: 400;
+  font-size: 0.6875rem;
+}
+
+.emailClientSubject {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #1d2d3e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.emailClientBody {
+  padding: 12px;
+  font-size: 0.8125rem;
+  color: #1d2d3e;
+  line-height: 1.5;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.emailClientBodyText {
+  white-space: pre-wrap;
+}
+
+/* Compact email-block live preview when used inside email frame */
+.emailClientBody .emailPreviewHeader,
+.emailClientBody .emailPreviewSubject {
+  display: none;
+}
+
+.emailClientBody .emailPreviewFrame {
+  padding: 0;
+}
+
+.emailClientBody .emailPreviewEnvelope {
+  box-shadow: none;
+  border: none;
+  max-width: 100%;
+}
+
+.emailClientBody .emailPreviewBody {
+  padding: 0;
+}
+
+/* ── SMS ────────────────────────────────────────────────── */
+.smsPreviewFrame {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(34, 53, 72, 0.1);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.smsPreviewHeader {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: #5b738b;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.smsPreviewHeader > [ui5-icon] {
+  font-size: 0.75rem;
+  color: #0070f2;
+}
+
+.smsPreviewHeader > span:first-of-type {
+  flex: 1;
+  color: #1d2d3e;
+}
+
+.smsPreviewTimestamp {
+  color: #5b738b;
+  font-weight: 400;
+  font-size: 0.6875rem;
+}
+
+.smsPreviewBubble {
+  background: #e5e5ea;
+  color: #1d2d3e;
+  border-radius: 18px 18px 18px 4px;
+  padding: 10px 14px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  max-width: 85%;
+  align-self: flex-start;
+}
+
+/* ── Push ───────────────────────────────────────────────── */
+.pushPreviewFrame {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  gap: 10px;
+  box-shadow: 0 4px 16px rgba(34, 53, 72, 0.08), 0 1px 0 rgba(255, 255, 255, 0.6) inset;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.pushPreviewIcon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pushPreviewIcon [ui5-icon] {
+  color: #fff;
+  font-size: 1rem;
+}
+
+.pushPreviewBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.pushPreviewMeta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.625rem;
+  color: #5b738b;
+  letter-spacing: 0.04em;
+  margin-bottom: 2px;
+}
+
+.pushPreviewApp {
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.pushPreviewTimestamp {
+  font-weight: 400;
+}
+
+.pushPreviewTitle {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #1d2d3e;
+  margin-bottom: 2px;
+}
+
+.pushPreviewText {
+  font-size: 0.75rem;
+  color: #1d2d3e;
+  line-height: 1.35;
+}
+
+/* ── WhatsApp ───────────────────────────────────────────── */
+.whatsappPreviewFrame {
+  background: #ece5dd;
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.whatsappPreviewHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8125rem;
+  color: #1d2d3e;
+  font-weight: 600;
+}
+
+.whatsappPreviewAvatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.75rem;
+}
+
+.whatsappPreviewBubble {
+  background: #dcf8c6;
+  color: #1d2d3e;
+  border-radius: 8px 8px 8px 2px;
+  padding: 10px 12px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  align-self: flex-start;
+  max-width: 85%;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08);
+}
+
+/* ── MS Teams ───────────────────────────────────────────── */
+.teamsPreviewFrame {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(34, 53, 72, 0.1);
+  overflow: hidden;
+}
+
+.teamsPreviewHeader {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  align-items: center;
+  border-bottom: 1px solid #eef0f3;
+}
+
+.teamsPreviewAvatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.875rem;
+  flex-shrink: 0;
+}
+
+.teamsPreviewSender {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #1d2d3e;
+}
+
+.teamsPreviewChannel {
+  font-size: 0.75rem;
+  color: #5b738b;
+}
+
+.teamsPreviewBody {
+  padding: 12px;
+  font-size: 0.8125rem;
+  color: #1d2d3e;
+  line-height: 1.5;
+}
+
+/* ── RCS ────────────────────────────────────────────────── */
+.rcsPreviewFrame {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(34, 53, 72, 0.1);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rcsPreviewHeader {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: #5b738b;
+  font-weight: 600;
+}
+
+.rcsPreviewHeader > [ui5-icon] {
+  font-size: 0.75rem;
+  color: #4285f4;
+}
+
+.rcsPreviewHeader > span:first-of-type {
+  flex: 1;
+  color: #1d2d3e;
+}
+
+.rcsBadge {
+  background: #4285f4;
+  color: #fff;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.rcsPreviewBubble {
+  background: #e8f0fe;
+  color: #1d2d3e;
+  border-radius: 18px 18px 18px 4px;
+  padding: 10px 14px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  max-width: 85%;
+  align-self: flex-start;
+}

@@ -1,13 +1,14 @@
 // src/pages/SystemMap/SystemMap.tsx
 import { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import './SystemMap.css';
 
 type ProductId = 'ec' | 'ssc' | 'commerce' | 'successfactors' | 'ariba' | null;
-type PersonaId = 'tom' | 'lisa' | 'richard' | 'agnes' | null;
+type PersonaId = 'ryan' | 'sarah' | 'richard' | 'agnes' | null;
 
 const PERSONA_PRODUCT: Record<NonNullable<PersonaId>, NonNullable<ProductId>> = {
-  tom: 'ssc',
-  lisa: 'ssc',
+  ryan: 'ssc',
+  sarah: 'ssc',
   richard: 'ec',
   agnes: 'ec',
 };
@@ -68,7 +69,7 @@ const PRODUCTS: DetailProduct[] = [
     dotColor: '#0057a3',
     personas: [
       {
-        initial: 'T', name: 'Tom', role: 'Sales Rep', avatarColor: '#0057a3',
+        initial: 'R', name: 'Ryan', role: 'Field Sales Representative', avatarColor: '#0057a3',
         items: [
           { label: 'Accounts', desc: 'Manage daily pipeline and account activities' },
           { label: 'Opportunities', desc: 'Track deals, stages and forecasts' },
@@ -77,7 +78,7 @@ const PRODUCTS: DetailProduct[] = [
         ],
       },
       {
-        initial: 'L', name: 'Lisa', role: 'Sales Manager', avatarColor: '#1a4f8c',
+        initial: 'S', name: 'Sarah', role: 'Sales Manager', avatarColor: '#1a4f8c',
         items: [
           { label: 'Pipeline', desc: 'Oversee team performance & forecast' },
           { label: 'Approvals', desc: 'Review & approve briefs and flows' },
@@ -191,6 +192,8 @@ const PRODUCTS: DetailProduct[] = [
 ];
 
 export default function SystemMap() {
+  const { pathname } = useLocation();
+  const isFocus = pathname === '/system-map/focus';
   const [activeProduct, setActiveProduct] = useState<ProductId>(null);
   const [detailPanel, setDetailPanel] = useState<ProductId | 'joule'>(null);
 
@@ -246,11 +249,20 @@ export default function SystemMap() {
 
   return (
     <div className="smPage" onClick={handleWrapperClick}>
-      <h1 className="smTitle">AI-First Orchestration — System Architecture</h1>
-      <p className="smSubtitle">
-        SAP Engagement Cloud (formerly Emarsys) connected to SAP products via Joule AI as the engagement layer
-        <span className="smHint"> · Click any product to explore details</span>
-      </p>
+      <div className="smHeader">
+        <div>
+          <h1 className="smTitle">AI-First Orchestration — System Architecture</h1>
+          <p className="smSubtitle">
+            SAP Engagement Cloud (formerly Emarsys) connected to SAP products via Joule AI as the engagement layer
+            <span className="smHint"> · Click any product to explore details</span>
+          </p>
+        </div>
+        {!isFocus && (
+          <button className="smFocusBtn" onClick={() => window.open('/system-map/focus', '_blank')}>
+            ⤢ Open full screen
+          </button>
+        )}
+      </div>
 
       {/* ── JOULE WRAPPER ── */}
       <div className="smJouleWrapper" onClick={handleWrapperClick}>
@@ -332,7 +344,7 @@ export default function SystemMap() {
               <div className="smJouleName">Joule AI</div>
               <div className="smJouleRole">Engagement Layer</div>
               {[
-                'Search existing flows','Draft engagement brief','Generate flow structure',
+                'Search existing flows','Draft engagement brief',
                 'Route across products','Personalise per user','Surface user widgets'
               ].map(cap => <div key={cap} className="smJouleCap">{cap}</div>)}
             </div>
@@ -379,8 +391,8 @@ export default function SystemMap() {
                     <div className="smSubsecHeader">
                       <div className="smSubsecAv" style={{ background: '#0057a3' }}>T</div>
                       <div>
-                        <div className="smSubsecName">Tom</div>
-                        <div className="smSubsecRole">Sales Rep</div>
+                        <div className="smSubsecName">Ryan</div>
+                        <div className="smSubsecRole">Field Sales Rep</div>
                       </div>
                     </div>
                     <div className="smSubsecItems">
@@ -394,7 +406,7 @@ export default function SystemMap() {
                     <div className="smSubsecHeader">
                       <div className="smSubsecAv" style={{ background: '#1a4f8c' }}>L</div>
                       <div>
-                        <div className="smSubsecName">Lisa</div>
+                        <div className="smSubsecName">Sarah</div>
                         <div className="smSubsecRole">Sales Manager</div>
                       </div>
                     </div>
@@ -497,40 +509,6 @@ export default function SystemMap() {
         <div className="smSpaceLabel">User Space — Joule Personal Dashboard (accessible from any product)</div>
         <div className="smSpacesGrid">
 
-          <div className={personaClass('tom')} onClick={() => handlePersonaClick('tom')}>
-            <div className="smSpaceHeader">
-              <div className="smSpaceAv" style={{ background: '#0057a3' }}>T</div>
-              <div>
-                <div className="smSpaceName">Tom</div>
-                <div className="smSpaceRole">Sales Rep</div>
-                <div className="smSpaceProduct" style={{ color: '#6eb3f7' }}>Sales &amp; Service Cloud</div>
-              </div>
-            </div>
-            <div className="smWidgets">
-              <div className="smWidget">🔀 Active flows (3)</div>
-              <div className="smWidget">🔔 Approval pending — Lisa</div>
-              <div className="smWidget">👥 Inactive accounts — 320</div>
-              <div className="smWidget smWidget--ask">✦ Ask Joule to create a flow…</div>
-            </div>
-          </div>
-
-          <div className={personaClass('lisa')} onClick={() => handlePersonaClick('lisa')}>
-            <div className="smSpaceHeader">
-              <div className="smSpaceAv" style={{ background: '#1a4f8c' }}>L</div>
-              <div>
-                <div className="smSpaceName">Lisa</div>
-                <div className="smSpaceRole">Sales Manager</div>
-                <div className="smSpaceProduct" style={{ color: '#6eb3f7' }}>Sales &amp; Service Cloud</div>
-              </div>
-            </div>
-            <div className="smWidgets">
-              <div className="smWidget">✅ Briefs to approve (2)</div>
-              <div className="smWidget">📊 Flow performance — this week</div>
-              <div className="smWidget">🔀 Flows active for my team</div>
-              <div className="smWidget smWidget--ask">✦ Ask Joule for a summary…</div>
-            </div>
-          </div>
-
           <div className={personaClass('richard')} onClick={() => handlePersonaClick('richard')}>
             <div className="smSpaceHeader">
               <div className="smSpaceAv" style={{ background: '#7800a3' }}>R</div>
@@ -542,7 +520,7 @@ export default function SystemMap() {
             </div>
             <div className="smWidgets">
               <div className="smWidget">🔀 Flows in review (1)</div>
-              <div className="smWidget">📬 New brief from Tom (SSC)</div>
+              <div className="smWidget">📬 New brief from Ryan (SSC)</div>
               <div className="smWidget">📊 Campaign performance</div>
               <div className="smWidget smWidget--ask">✦ Generate a new flow…</div>
             </div>
@@ -562,6 +540,40 @@ export default function SystemMap() {
               <div className="smWidget">🌍 Translations pending — 3 langs</div>
               <div className="smWidget">🎨 Brand check: 1 issue flagged</div>
               <div className="smWidget smWidget--ask">✦ Ask Joule to refine copy…</div>
+            </div>
+          </div>
+
+          <div className={personaClass('ryan')} onClick={() => handlePersonaClick('ryan')}>
+            <div className="smSpaceHeader">
+              <div className="smSpaceAv" style={{ background: '#0057a3' }}>R</div>
+              <div>
+                <div className="smSpaceName">Ryan</div>
+                <div className="smSpaceRole">Field Sales Representative</div>
+                <div className="smSpaceProduct" style={{ color: '#6eb3f7' }}>Sales &amp; Service Cloud</div>
+              </div>
+            </div>
+            <div className="smWidgets">
+              <div className="smWidget">🔀 Active flows (3)</div>
+              <div className="smWidget">🔔 Approval pending — Sarah</div>
+              <div className="smWidget">👥 Inactive accounts — 320</div>
+              <div className="smWidget smWidget--ask">✦ Ask Joule to create a flow…</div>
+            </div>
+          </div>
+
+          <div className={personaClass('sarah')} onClick={() => handlePersonaClick('sarah')}>
+            <div className="smSpaceHeader">
+              <div className="smSpaceAv" style={{ background: '#1a4f8c' }}>S</div>
+              <div>
+                <div className="smSpaceName">Sarah</div>
+                <div className="smSpaceRole">Sales Manager</div>
+                <div className="smSpaceProduct" style={{ color: '#6eb3f7' }}>Sales &amp; Service Cloud</div>
+              </div>
+            </div>
+            <div className="smWidgets">
+              <div className="smWidget">✅ Briefs to approve (2)</div>
+              <div className="smWidget">📊 Flow performance — this week</div>
+              <div className="smWidget">🔀 Flows active for my team</div>
+              <div className="smWidget smWidget--ask">✦ Ask Joule for a summary…</div>
             </div>
           </div>
 
@@ -616,7 +628,6 @@ export default function SystemMap() {
                   {[
                     { label: 'Search existing flows', desc: 'Find and reuse flows already built in Engagement Cloud, scoped to the user\'s LOB and context' },
                     { label: 'Draft engagement brief', desc: 'Generate a structured brief for a new campaign from a natural-language prompt or activity context' },
-                    { label: 'Generate flow structure', desc: 'Propose a multi-step flow skeleton — steps, timing, channels — ready for Richard to refine in EC' },
                     { label: 'Route across products', desc: 'Determine which CX product and LOB should activate a flow, and hand off to the right system' },
                     { label: 'Personalise per user', desc: 'Adapt flow content and timing to the individual user\'s profile, preferences, and recent activity' },
                     { label: 'Surface user widgets', desc: 'Push contextual Joule dashboard widgets to the right persona\'s personal space at the right moment' },
@@ -647,7 +658,7 @@ export default function SystemMap() {
                       </div>
                       <div className="smDetailControlBody">
                         <div className="smDetailControlTitle">CX product activates for users</div>
-                        <div className="smDetailControlDesc">The CX-side approver (e.g. Lisa in SSC) reviews the brief and activates the flow for their contacts. This is the final gate before any messages are sent.</div>
+                        <div className="smDetailControlDesc">The CX-side approver (e.g. Sarah in SSC) reviews the brief and activates the flow for their contacts. This is the final gate before any messages are sent.</div>
                       </div>
                     </div>
                     <div className="smDetailControlNote">Both gates must be completed before any engagement flow goes live. Neither side can bypass the other.</div>

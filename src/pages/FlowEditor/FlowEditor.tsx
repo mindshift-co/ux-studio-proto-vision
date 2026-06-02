@@ -357,15 +357,28 @@ function EditorInner() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { flows } = useAppStore();
+  const updateFlow = useAppStore((s) => s.updateFlow);
   const { setFlow } = useFlowStore();
   const flowId = useFlowStore((s) => s.flowId);
+  const flowNodes = useFlowStore((s) => s.nodes);
+  const flowEdges = useFlowStore((s) => s.edges);
   const flow = flows.find((f) => f.id === id);
+  const [savedFlash, setSavedFlash] = useState(false);
 
   useEffect(() => {
     if (flow && flow.id !== flowId) {
       setFlow(flow.id, flow.nodes, flow.edges);
     }
   }, [flow?.id]);
+
+  const handleSave = () => {
+    if (!id) return;
+    updateFlow(id, flowNodes, flowEdges);
+    setSavedFlash(true);
+    setTimeout(() => navigate('/flows'), 600);
+  };
+
+  const handleDiscard = () => navigate('/flows');
 
   return (
     <div className="flowEditor">
@@ -376,8 +389,15 @@ function EditorInner() {
           <span className="editorFlowName">{flow?.name || 'Untitled Flow'}</span>
         </div>
         <div className="editorToolbarRight">
-          <Button design="Transparent" icon="save">Save</Button>
-          <Button design="Transparent" icon="reset">Discard</Button>
+          <Button
+            design={savedFlash ? 'Positive' : 'Transparent'}
+            icon={savedFlash ? 'accept' : 'save'}
+            onClick={handleSave}
+            disabled={savedFlash}
+          >
+            {savedFlash ? 'Saved' : 'Save'}
+          </Button>
+          <Button design="Transparent" icon="reset" onClick={handleDiscard}>Discard</Button>
 
           <Button design="Default" icon="lab" onClick={() => navigate(`/flows/${id}/simulate`)}>
             Simulate

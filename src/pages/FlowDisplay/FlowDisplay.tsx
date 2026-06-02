@@ -27,7 +27,7 @@ import '@ui5/webcomponents-icons/dist/simulate.js';
 import '@ui5/webcomponents-icons/dist/pause.js';
 import '@ui5/webcomponents-icons/dist/play.js';
 import { useAppStore } from '@/store/appStore';
-import type { FlowNode, FlowEdge, WalkthroughScenario, WalkthroughStep } from '@/types/flow';
+import type { FlowNode, FlowEdge, WalkthroughScenario, WalkthroughStep, EngagementFlow } from '@/types/flow';
 import type { FlowNodeType, DecisionNodeConfig } from '@/types/node';
 import './FlowDisplay.css';
 
@@ -581,8 +581,11 @@ export default function FlowDisplay() {
         <div className="flowDetailsGrid">
           <Card header={<CardHeader titleText="About" />} className="flowAboutCard">
             <div className="flowAboutBody">
-              <p className="flowDescription">{flow.description}</p>
               <div className="flowMetaList">
+                <div className="flowMetaRow flowMetaRow--description">
+                  <span className="flowMetaKey">Description</span>
+                  <span className="flowMetaVal flowMetaVal--description">{flow.description}</span>
+                </div>
                 <div className="flowMetaRow">
                   <span className="flowMetaKey">Created</span>
                   <span className="flowMetaVal">{flow.createdAt}</span>
@@ -596,9 +599,26 @@ export default function FlowDisplay() {
                 <div className="flowMetaRow">
                   <span className="flowMetaKey">Status</span>
                   <span className="flowMetaVal">
-                    <ObjectStatus state={STATUS_STATE[flow.status] ?? 'None'} showDefaultIcon>
-                      {flow.status.charAt(0).toUpperCase() + flow.status.slice(1)}
-                    </ObjectStatus>
+                    <button
+                      className="statusDropdownBtn"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        const next: Record<string, EngagementFlow['status']> = {
+                          draft: 'active',
+                          active: 'paused',
+                          paused: 'active',
+                          completed: 'draft',
+                          archived: 'draft',
+                        };
+                        updateFlowStatus(flow.id, next[flow.status] ?? 'draft');
+                      }}
+                      title="Click to change status"
+                    >
+                      <ObjectStatus state={STATUS_STATE[flow.status] ?? 'None'} showDefaultIcon>
+                        {flow.status.charAt(0).toUpperCase() + flow.status.slice(1)}
+                      </ObjectStatus>
+                      <Icon name="slim-arrow-down" style={{ fontSize: '0.625rem', color: 'var(--sapContent_LabelColor)' }} />
+                    </button>
                   </span>
                 </div>
               </div>
@@ -634,21 +654,6 @@ export default function FlowDisplay() {
           ) : (
             <div className="flowStepsBody">
               <FlowSteps nodeIds={topLevelIds} nodeMap={nodeMap} edgeMap={edgeMap} />
-            </div>
-          )}
-        </Card>
-
-        {/* ── Walkthrough ───────────────────────────────────────────── */}
-        <Card header={<CardHeader titleText="Walkthrough" subtitleText="Step through the journey actor by actor" />} className="flowStepsCard">
-          {flow.walkthroughScenarios && flow.walkthroughScenarios.length > 0 ? (
-            <div className="wtBody">
-              <Walkthrough scenarios={flow.walkthroughScenarios} nodeMap={nodeMap} />
-            </div>
-          ) : (
-            <div className="flowStepsEmpty">
-              <Icon name="simulate" className="flowStepsEmptyIcon" />
-              <p className="flowStepsEmptyTitle">No walkthrough defined</p>
-              <p className="flowStepsEmptyHint">Use <strong>Simulate</strong> to test all paths through this flow.</p>
             </div>
           )}
         </Card>

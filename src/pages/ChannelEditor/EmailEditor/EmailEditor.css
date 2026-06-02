@@ -1,0 +1,25 @@
+/* Back-to-editing button (catalog mode header right) */
+
+.emailEditorBackBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid rgba(34, 53, 72, 0.18);
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--sapTextColor, #1d2d3e);
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s ease;
+}
+
+.emailEditorBackBtn:hover {
+  background: rgba(34, 53, 72, 0.04);
+}
+
+.emailEditorBackBtn [ui5-icon] {
+  font-size: 0.75rem;
+}

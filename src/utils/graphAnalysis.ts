@@ -102,35 +102,59 @@ export function discoverPaths(nodes: FlowNode[], edges: FlowEdge[]): FlowPath[] 
   dfs(trigger.id, [], [], [], new Set());
 
   // Exclude internal rejection/fallback paths that aren't meaningful simulation scenarios
-  // (e.g. the "Brief Declined" dead-end when Lisa rejects the initial request)
+  // (e.g. the "Brief Declined" dead-end when Sarah rejects the initial request)
   const excludedEndNodes = new Set(['afo-end-2']);
   return paths.filter((p) => !p.nodeIds.some((id) => excludedEndNodes.has(id)));
 }
 
 /* ── Persona generation (deterministic) ─────────────────── */
 
-const personaProfiles: { name: string; description: string; avatar: string }[] = [
-  { name: 'Tom — Sales Rep', description: 'Sales rep who triggered the request via Joule. Walks the quick-win path where an existing flow is found and activated immediately.', avatar: 'TR' },
-  { name: 'Richard — Marketing Manager', description: 'Marketing manager who receives the AI-generated flow draft, reviews and approves it, and drives the full journey through to Lisa\'s final approval and Tom\'s activation.', avatar: 'RM' },
-  { name: 'Lisa — Sales Manager', description: 'Sales manager who reviews the completed flow but requests changes, sending it back to Richard for revision before activation.', avatar: 'SM' },
-  { name: 'Agnes — Content Editor', description: 'Content editor who finalizes AI-drafted message content. Represents the revision path where Richard sends the flow back for rework.', avatar: 'CE' },
-  { name: 'Lisa — Sales Manager', description: 'Sales manager who rejected the initial engagement request. Tom can revise and resubmit.', avatar: 'LS' },
+interface PersonaProfile {
+  name: string;
+  description: string;
+  avatar: string;
+  preferredChannel: MessageChannel;
+}
+
+const personaProfiles: PersonaProfile[] = [
+  { name: 'Ryan — Field Sales Representative', description: 'Mobile-first sales rep. Reads everything on his phone between client visits. Prefers email for actionable info, but checks push for urgent updates.', avatar: 'TR', preferredChannel: 'email' },
+  { name: 'Richard — Marketing Manager', description: 'Always at his desk reviewing campaigns. Lives in email but pays close attention to push notifications for time-sensitive flows.', avatar: 'RM', preferredChannel: 'push' },
+  { name: 'Sarah — Sales Manager', description: 'Approval-driven persona who responds fastest to SMS. Email gets read once a day; SMS gets read in minutes.', avatar: 'SM', preferredChannel: 'sms' },
+  { name: 'Agnes — Content Editor', description: 'Detail-focused content editor who reviews everything in email — long-form context matters more than speed.', avatar: 'CE', preferredChannel: 'email' },
+  { name: 'Sarah — Sales Manager', description: 'Same persona, alternate path: rejected the initial engagement request. Reads SMS first.', avatar: 'LS', preferredChannel: 'sms' },
 ];
 
 export function generatePersonas(paths: FlowPath[], nodes: FlowNode[]): TestPersona[] {
   return paths.map((path, index) => {
     const profile = personaProfiles[index % personaProfiles.length];
 
-    // Determine preferred channel from sendMessage nodes in this path
-    let preferredChannel: MessageChannel = 'email';
+    // Use the profile's preferred channel directly — this is the "AI-derived"
+    // persona attribute the demo highlights when validating each path.
+    let preferredChannel: MessageChannel = profile.preferredChannel;
+
+    // If the path's send-message nodes don't actually enable that channel,
+    // fall back to the first enabled channel on the path.
+    let pathSupportsPreferred = false;
     for (const nodeId of path.nodeIds) {
       const node = nodes.find((n) => n.id === nodeId);
       if (node?.data.type === 'sendMessage') {
         const config = node.data.config as SendMessageNodeConfig;
-        if (config.enabledChannels?.length > 0) {
-          preferredChannel = config.enabledChannels[0];
+        if (config.enabledChannels?.includes(preferredChannel)) {
+          pathSupportsPreferred = true;
+          break;
         }
-        break;
+      }
+    }
+    if (!pathSupportsPreferred) {
+      for (const nodeId of path.nodeIds) {
+        const node = nodes.find((n) => n.id === nodeId);
+        if (node?.data.type === 'sendMessage') {
+          const config = node.data.config as SendMessageNodeConfig;
+          if (config.enabledChannels?.length > 0) {
+            preferredChannel = config.enabledChannels[0];
+            break;
+          }
+        }
       }
     }
 

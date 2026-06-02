@@ -3,14 +3,14 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { Input, Icon, TextArea, Button } from '@ui5/webcomponents-react';
 import type { FlowNodeData } from '@/types/flow';
 import type { SendMessageNodeConfig, MessageChannel, ChannelContent, } from '@/types/node';
-import type { EmailBlock } from '@/types/channelContent';
 import type { EditableRegion } from '@/types/channelContent';
 import { ALL_CHANNELS, CHANNEL_META } from '@/utils/channelMeta';
 import { useFlowStore } from '@/store/flowStore';
 import { migrateSendMessageConfig } from '@/utils/migrateConfig';
 import { syncEditableValueToContent } from '@/pages/ChannelEditor/utils/editableRegionUtils';
+import { generateSourceDrafts, adaptForChannel } from '@/utils/jouleContentGen';
+import ChannelInlinePreview from '@/components/ChannelPreview/ChannelInlinePreview';
 import TemplatePickerDialog from './TemplatePickerDialog';
-import EmailLivePreview from '@/pages/ChannelEditor/editors/EmailLivePreview';
 import ExpandablePreview from '@/components/ExpandablePreview/ExpandablePreview';
 import './SendMessageSettingsPanel.css';
 
@@ -26,6 +26,10 @@ export default function SendMessageSettingsPanel({ nodeId, data }: Props) {
   const [activeTab, setActiveTab] = useState<MessageChannel | null>(null);
   const [templateDialogOpen, setTemplateDialogOpen] = useState(false);
   const [expandedChannel, setExpandedChannel] = useState<MessageChannel | null>(null);
+  const [jouleDraftsOpen, setJouleDraftsOpen] = useState(false);
+  const [jouleDraftsLoading, setJouleDraftsLoading] = useState(false);
+  const [jouleDrafts, setJouleDrafts] = useState<string[]>([]);
+  const [adaptingChannel, setAdaptingChannel] = useState<MessageChannel | null>(null);
 
   const config: SendMessageNodeConfig =
     'enabledChannels' in data.config
@@ -63,6 +67,47 @@ export default function SendMessageSettingsPanel({ nodeId, data }: Props) {
         ...(changed ? { channelContents: newContents } : {}),
       },
     });
+  };
+
+  const handleJouleGenerate = () => {
+    setJouleDraftsOpen(true);
+    setJouleDraftsLoading(true);
+    setJouleDrafts([]);
+    setTimeout(() => {
+      setJouleDrafts(generateSourceDrafts(config.nodeName));
+      setJouleDraftsLoading(false);
+    }, 1200);
+  };
+
+  const handleJouleRegenerate = () => {
+    setJouleDraftsLoading(true);
+    setJouleDrafts([]);
+    setTimeout(() => {
+      const drafts = generateSourceDrafts(config.nodeName);
+      // Reorder so the user gets a different first option on regenerate.
+      setJouleDrafts([drafts[1] || drafts[0], drafts[0]]);
+      setJouleDraftsLoading(false);
+    }, 1200);
+  };
+
+  const handleJouleDraftPick = (draft: string) => {
+    handleSourceChange(draft);
+    setJouleDraftsOpen(false);
+  };
+
+  const handleAdaptForChannel = (ch: MessageChannel) => {
+    setAdaptingChannel(ch);
+    setTimeout(() => {
+      const patch = adaptForChannel(config.sourceText, ch, config.nodeName);
+      const existing = config.channelContents[ch] || { status: 'placeholder' as const, body: '' };
+      updateConfig({
+        channelContents: {
+          ...config.channelContents,
+          [ch]: { ...existing, ...patch } as ChannelContent,
+        },
+      });
+      setAdaptingChannel(null);
+    }, 800);
   };
 
   const toggleChannel = (ch: MessageChannel) => {
@@ -144,167 +189,101 @@ export default function SendMessageSettingsPanel({ nodeId, data }: Props) {
     (ch) => config.channelContents[ch]?.status === 'created',
   ).length;
 
-  const renderEditableRegions = (ch: MessageChannel) => {
+  const renderChannelTab = (ch: MessageChannel) => {
     const content = config.channelContents[ch];
-    if (!content) return null;
+    const regions: EditableRegion[] = content?.editableRegions || [];
+    const hasSource = !!config.sourceText.trim();
+    const isAdapting = adaptingChannel === ch;
+    const hasContent = !!(
+      content?.body?.trim() ||
+      content?.subject?.trim() ||
+      content?.title?.trim() ||
+      (content?.blocks && content.blocks.length > 0)
+    );
 
-    const regions: EditableRegion[] = content.editableRegions || [];
+    return (
+      <div className="channelTabContentInner">
+        {/* Channel-true preview — always visible, even when content is sparse */}
+        <ChannelInlinePreview channel={ch} content={content} />
 
-    if (regions.length === 0) {
-      return (
-        <div className="channelNoRegions">
-          <Icon name="document-text" style={{ fontSize: '1.5rem', color: 'var(--sapContent_LabelColor)' }} />
-          <span>Open the editor to design content and define editable fields.</span>
+        {/* Action row */}
+        <div className="channelTabActionsRow">
+          {hasSource && !hasContent && (
+            <button
+              className="jouleSparkleBtn"
+              onClick={() => handleAdaptForChannel(ch)}
+              disabled={isAdapting}
+            >
+              <Icon name={isAdapting ? 'pending' : 'da'} style={{ fontSize: '0.75rem' }} />
+              {isAdapting ? 'Adapting…' : `Adapt for ${CHANNEL_META[ch].label}`}
+            </button>
+          )}
+          {hasContent && (
+            <Button
+              design="Transparent"
+              icon="resize"
+              onClick={() => setExpandedChannel(ch)}
+            >
+              Expand
+            </Button>
+          )}
           <Button
-            design="Emphasized"
+            design="Default"
             icon="edit"
             onClick={() => navigate(`/flows/${flowId}/edit/channel/${nodeId}/${ch}`)}
           >
-            Edit {CHANNEL_META[ch].label} Content
+            Open editor
           </Button>
         </div>
-      );
-    }
 
-    return (
-      <div className="channelRegions">
-        {regions.map((region) => (
-          <div className="settingsField" key={region.editableId}>
-            <label>{region.label}</label>
-            {region.fieldType === 'textarea' ? (
-              <TextArea
-                value={region.value}
-                onInput={(e: any) => handleEditableRegionChange(ch, region.editableId, e.target.value)}
-                rows={3}
-                growing
-                style={{ width: '100%' }}
-              />
-            ) : (
-              <Input
-                value={region.value}
-                onInput={(e: any) => handleEditableRegionChange(ch, region.editableId, e.target.value)}
-                style={{ width: '100%' }}
-              />
-            )}
-            {region.maxLength && (
-              <div className={`charCount ${region.value.length > region.maxLength ? 'over' : ''}`}>
-                {region.value.length} / {region.maxLength}
+        {/* Editable regions, if defined */}
+        {regions.length > 0 && (
+          <div className="channelRegions">
+            {regions.map((region) => (
+              <div className="settingsField" key={region.editableId}>
+                <label>{region.label}</label>
+                {region.fieldType === 'textarea' ? (
+                  <TextArea
+                    value={region.value}
+                    onInput={(e: any) => handleEditableRegionChange(ch, region.editableId, e.target.value)}
+                    rows={3}
+                    growing
+                    style={{ width: '100%' }}
+                  />
+                ) : (
+                  <Input
+                    value={region.value}
+                    onInput={(e: any) => handleEditableRegionChange(ch, region.editableId, e.target.value)}
+                    style={{ width: '100%' }}
+                  />
+                )}
+                {region.maxLength && (
+                  <div className={`charCount ${region.value.length > region.maxLength ? 'over' : ''}`}>
+                    {region.value.length} / {region.maxLength}
+                  </div>
+                )}
               </div>
-            )}
+            ))}
           </div>
-        ))}
-        <Button
-          design="Default"
-          icon="edit"
-          onClick={() => navigate(`/flows/${flowId}/edit/channel/${nodeId}/${ch}`)}
-          style={{ marginTop: '0.25rem' }}
-        >
-          Edit {CHANNEL_META[ch].label} Content
-        </Button>
-      </div>
-    );
-  };
-
-  const renderChannelPreview = (ch: MessageChannel) => {
-    const content = config.channelContents[ch];
-    if (!content) return null;
-
-    const hasBody = !!content.body?.trim();
-    const hasSubject = !!content.subject?.trim();
-    const hasTitle = !!content.title?.trim();
-    const hasBlocks = !!(content.blocks && content.blocks.length > 0);
-
-    if (!hasBody && !hasSubject && !hasTitle && !hasBlocks) return null;
-
-    const expandBtn = (
-      <div className="msgExpandBtn">
-        <Button design="Transparent" icon="resize" onClick={() => setExpandedChannel(ch)}>
-          Expand Preview
-        </Button>
-      </div>
-    );
-
-    if (ch === 'email' && hasBlocks) {
-      return (
-        <div className="inlinePreviewSection">
-          <div className="previewCard">
-            <div className="previewLabel">Email Preview</div>
-          </div>
-          <div className="emailPreviewCompact">
-            <EmailLivePreview
-              subject={content.subject || ''}
-              blocks={content.blocks as EmailBlock[]}
-            />
-          </div>
-          {expandBtn}
-        </div>
-      );
-    }
-
-    if (ch === 'email') {
-      return (
-        <div className="inlinePreviewSection">
-          <div className="previewCard">
-            <div className="previewLabel">Email Preview</div>
-            {hasSubject && <div className="previewSubject">{content.subject}</div>}
-            {hasBody && <div className="previewBody">{content.body}</div>}
-          </div>
-          {expandBtn}
-        </div>
-      );
-    }
-
-    if (ch === 'sms') {
-      return (
-        <div className="inlinePreviewSection">
-          <div className="previewCard">
-            <div className="previewLabel">SMS Preview</div>
-            <div className="smsBubble">{content.body}</div>
-          </div>
-          {expandBtn}
-        </div>
-      );
-    }
-
-    if (ch === 'push') {
-      return (
-        <div className="inlinePreviewSection">
-          <div className="previewCard">
-            <div className="previewLabel">Push Preview</div>
-            {hasTitle && <div className="previewSubject">{content.title}</div>}
-            {hasBody && <div className="previewBody">{content.body}</div>}
-          </div>
-          {expandBtn}
-        </div>
-      );
-    }
-
-    // WhatsApp, RCS, MS Teams, etc.
-    return (
-      <div className="inlinePreviewSection">
-        <div className="previewCard">
-          <div className="previewLabel">{CHANNEL_META[ch].label} Preview</div>
-          {hasBody && <div className="previewBody">{content.body}</div>}
-        </div>
-        {expandBtn}
+        )}
       </div>
     );
   };
 
   return (
     <div className="sendMessageSettings">
-      {/* --- Source material --- */}
+      {/* --- Message --- */}
       <div className="sourceSection">
         <div className="sourceSectionHeader">
           <Icon name="document-text" style={{ color: 'var(--sapBrandColor)', fontSize: '0.875rem' }} />
-          <span>Source Material</span>
+          <span>Message</span>
         </div>
         <p className="sourceHint">
           Write your message once. It will be adapted to each channel you distribute to.
         </p>
 
         <div className="settingsField">
-          <label>Message Name</label>
+          <label>Title</label>
           <Input
             value={config.nodeName}
             onInput={(e: any) => updateConfig({ nodeName: e.target.value })}
@@ -314,7 +293,18 @@ export default function SendMessageSettingsPanel({ nodeId, data }: Props) {
         </div>
 
         <div className="settingsField">
-          <label>Content</label>
+          <div className="sourceContentLabelRow">
+            <label>Content</label>
+            <button
+              className="jouleSparkleBtn"
+              onClick={handleJouleGenerate}
+              disabled={jouleDraftsLoading}
+              title="Generate with Joule"
+            >
+              <Icon name="da" style={{ fontSize: '0.75rem' }} />
+              Generate with Joule
+            </button>
+          </div>
           <TextArea
             value={config.sourceText}
             onInput={(e: any) => handleSourceChange(e.target.value)}
@@ -323,6 +313,64 @@ export default function SendMessageSettingsPanel({ nodeId, data }: Props) {
             growing
             style={{ width: '100%' }}
           />
+          {jouleDraftsOpen && (
+            <div className="jouleDraftsPanel">
+              <div className="jouleDraftsPanelHeader">
+                <Icon name="da" style={{ color: '#5d36ff', fontSize: '0.875rem' }} />
+                <span>{jouleDraftsLoading ? 'Joule is drafting…' : 'Pick a draft, or refine'}</span>
+                <button
+                  className="jouleDraftsCloseBtn"
+                  onClick={() => setJouleDraftsOpen(false)}
+                  aria-label="Close"
+                >
+                  <Icon name="decline" style={{ fontSize: '0.75rem' }} />
+                </button>
+              </div>
+              {jouleDraftsLoading && (
+                <div className="jouleDraftsLoading">
+                  <div className="jouleSpinner">
+                    <span /><span /><span />
+                  </div>
+                </div>
+              )}
+              {!jouleDraftsLoading && jouleDrafts.length > 0 && (
+                <div className="jouleDraftsList">
+                  {jouleDrafts.map((draft, i) => (
+                    <button
+                      key={i}
+                      className="jouleDraftCard"
+                      onClick={() => handleJouleDraftPick(draft)}
+                    >
+                      <div className="jouleDraftIndex">Option {i + 1}</div>
+                      <div className="jouleDraftBody">{draft}</div>
+                    </button>
+                  ))}
+                  <button className="jouleDraftsRegenBtn" onClick={handleJouleRegenerate}>
+                    <Icon name="refresh" style={{ fontSize: '0.75rem' }} />
+                    Try again
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Sources placeholder — demo-only affordance for uploads */}
+        <div className="settingsField">
+          <label>Sources <span className="sourcesOptional">(optional)</span></label>
+          <div
+            className="sourcesDropZone"
+            role="button"
+            tabIndex={0}
+            onClick={(e) => e.preventDefault()}
+            title="Coming soon"
+          >
+            <Icon name="attachment" />
+            <div className="sourcesDropZoneText">
+              <strong>Drop a brief, image, or doc</strong>
+              <span>or click to browse — Joule will use it to write better content</span>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -391,8 +439,7 @@ export default function SendMessageSettingsPanel({ nodeId, data }: Props) {
           </div>
 
           <div className="channelTabContent">
-            {currentTab && renderEditableRegions(currentTab)}
-            {currentTab && renderChannelPreview(currentTab)}
+            {currentTab && renderChannelTab(currentTab)}
           </div>
         </div>
       )}

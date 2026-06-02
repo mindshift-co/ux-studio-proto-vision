@@ -17,8 +17,6 @@ import '@ui5/webcomponents-icons/dist/menu2.js';
 import '@ui5/webcomponents-icons/dist/bar-chart.js';
 import '@ui5/webcomponents-icons/dist/share-2.js';
 import AppRoutes from '@/routes/index';
-import JouleAssistant from '@/components/JouleAssistant/JouleAssistant';
-import { useAppStore } from '@/store/appStore';
 import './App.css';
 
 function SapLogo(props: React.HTMLAttributes<HTMLImageElement>) {
@@ -35,11 +33,11 @@ function SapLogo(props: React.HTMLAttributes<HTMLImageElement>) {
 export default function App() {
   const navigate = useNavigate();
   const location = useLocation();
-  const jouleOpen = useAppStore((s) => s.jouleOpen);
-  const setJouleOpen = useAppStore((s) => s.setJouleOpen);
   const [sideNavCollapsed, setSideNavCollapsed] = useState(false);
 
   const isEditorPage = location.pathname.includes('/edit') || location.pathname.includes('/simulate');
+  const isFocusPage = location.pathname === '/system-map/focus';
+  const isJoulePage = location.pathname === '/joule';
 
   const handleNavClick = (e: { detail: { item: HTMLElement } }) => {
     const path = e.detail.item.dataset.path;
@@ -48,36 +46,38 @@ export default function App() {
 
   return (
     <div className="appLayout">
-      <ShellBar
-        primaryTitle="Orchestration Studio"
-        logo={<SapLogo />}
-        startButton={
-          !isEditorPage ? (
+      {!isFocusPage && !isJoulePage && (
+        <ShellBar
+          primaryTitle="Orchestration Studio"
+          logo={<SapLogo />}
+          startButton={
+            !isEditorPage ? (
+              <Button
+                icon="menu2"
+                design="Transparent"
+                onClick={() => setSideNavCollapsed((c) => !c)}
+              />
+            ) : undefined
+          }
+          profile={
+            <Avatar initials="SM" colorScheme="Accent6" size="XS" />
+          }
+          assistant={
             <Button
-              icon="menu2"
-              design="Transparent"
-              onClick={() => setSideNavCollapsed((c) => !c)}
+              icon="da"
+              tooltip="Joule"
+              onClick={() => navigate('/joule')}
             />
-          ) : undefined
-        }
-        profile={
-          <Avatar initials="SM" colorScheme="Accent6" size="XS" />
-        }
-        assistant={
-          <Button
-            icon="da"
-            tooltip="Joule"
-            onClick={() => setJouleOpen(!jouleOpen)}
-          />
-        }
-        showNotifications
-        notificationsCount="3"
-        showProductSwitch
-        onLogoClick={() => navigate('/')}
-        style={{ position: 'sticky', top: 0, zIndex: 100 }}
-      />
+          }
+          showNotifications
+          notificationsCount="3"
+          showProductSwitch
+          onLogoClick={() => navigate('/')}
+          style={{ position: 'sticky', top: 0, zIndex: 100 }}
+        />
+      )}
       <div className="appBody">
-        {!isEditorPage && (
+        {!isEditorPage && !isFocusPage && !isJoulePage && (
           <SideNavigation
             className="sideNav"
             collapsed={sideNavCollapsed}
@@ -151,7 +151,6 @@ export default function App() {
           <AppRoutes />
         </div>
       </div>
-      {!isEditorPage && jouleOpen && <JouleAssistant />}
     </div>
   );
 }

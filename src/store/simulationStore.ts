@@ -147,7 +147,7 @@ export const useSimulationStore = create<SimulationStoreState>((set, get) => ({
       startStepIndex: startIndex,
       status: 'running',
       stepExplanation: startNode ? buildExplanation(startNode, path, startIndex) : null,
-      activeChannel: null,
+      activeChannel: persona.preferredChannel,
     });
   },
 
@@ -161,7 +161,6 @@ export const useSimulationStore = create<SimulationStoreState>((set, get) => ({
     set({
       currentStepIndex: nextIndex,
       stepExplanation: node ? buildExplanation(node, activePath, nextIndex) : null,
-      activeChannel: null,
     });
   },
 
@@ -174,7 +173,6 @@ export const useSimulationStore = create<SimulationStoreState>((set, get) => ({
     set({
       currentStepIndex: prevIndex,
       stepExplanation: node ? buildExplanation(node, activePath, prevIndex) : null,
-      activeChannel: null,
     });
   },
 

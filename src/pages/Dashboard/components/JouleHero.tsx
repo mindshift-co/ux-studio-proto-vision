@@ -1,5 +1,5 @@
 import { useState, type KeyboardEvent } from 'react';
-import { Icon } from '@ui5/webcomponents-react';
+import { useNavigate } from 'react-router-dom';
 import { useAppStore } from '@/store/appStore';
 import './JouleHero.css';
 
@@ -12,15 +12,15 @@ const suggestionChips = [
 
 export default function JouleHero() {
   const [input, setInput] = useState('');
-  const setJouleOpen = useAppStore((s) => s.setJouleOpen);
   const setJouleInitialPrompt = useAppStore((s) => s.setJouleInitialPrompt);
+  const navigate = useNavigate();
 
   const handleSubmit = (text?: string) => {
     const prompt = (text ?? input).trim();
     if (!prompt) return;
     setJouleInitialPrompt(prompt);
-    setJouleOpen(true);
     setInput('');
+    navigate('/joule');
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -33,7 +33,6 @@ export default function JouleHero() {
   return (
     <section className="jouleHero">
       <div className="jouleHeroContent">
-        {/* <Icon name="da" className="jouleHeroIcon" /> */}
         <h2 className="jouleHeroTitle">What would you like to create?</h2>
         <p className="jouleHeroSubtitle">
           Describe your engagement and Joule will build the flow for you

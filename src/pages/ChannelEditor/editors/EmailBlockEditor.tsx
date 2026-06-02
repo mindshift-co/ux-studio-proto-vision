@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Input } from '@ui5/webcomponents-react';
 import type { ChannelContent } from '@/types/node';
 import type { EmailBlock } from '@/types/channelContent';
@@ -17,10 +17,16 @@ export default function EmailBlockEditor({ content, onChange }: Props) {
   const blocks: EmailBlock[] = content.blocks || getDefaultEmailBlocks();
   const subject = content.subject || '';
 
-  // Ensure blocks are persisted if using defaults
-  if (!content.blocks) {
-    onChange({ blocks, subject: subject || 'Welcome!' });
-  }
+  // Seed default blocks once for a fresh node — but never overwrite a subject
+  // the user already typed. Run as an effect so we don't setState during render.
+  useEffect(() => {
+    if (!content.blocks) {
+      const patch: Partial<ChannelContent> = { blocks };
+      if (!content.subject) patch.subject = 'Welcome!';
+      onChange(patch);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const [dragIndex, setDragIndex] = useState<number | null>(null);
 

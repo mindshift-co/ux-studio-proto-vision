@@ -1,5 +1,5 @@
-import { Input, TextArea } from '@ui5/webcomponents-react';
 import type { ChannelContent } from '@/types/node';
+import { Field, FormSection, TextInput, TextAreaInput } from '../components/formPrimitives';
 
 interface Props {
   content: ChannelContent;
@@ -14,65 +14,38 @@ export default function PushFullEditor({ content, onChange }: Props) {
   const body = content.body || '';
 
   return (
-    <div className="fullEditorLayout">
-      {/* Left: editing */}
-      <div className="fullEditorLeft">
-        <div className="fullEditorSection">
-          <label className="fullEditorLabel">Title</label>
-          <Input
-            value={title}
-            onInput={(e: any) => onChange({ title: e.target.value })}
-            placeholder="Notification title..."
-            style={{ width: '100%' }}
-          />
-          <div className="fullEditorMeta">
-            <span className={`fullEditorCharCount ${title.length > TITLE_MAX ? 'fullEditorCharOver' : ''}`}>
+    <>
+      <FormSection title="Notification">
+        <Field
+          label="Title"
+          helper={
+            <span className={title.length > TITLE_MAX ? 'formFieldOver' : ''}>
               {title.length} / {TITLE_MAX}
             </span>
-          </div>
-        </div>
-
-        <div className="fullEditorSection">
-          <label className="fullEditorLabel">Body</label>
-          <TextArea
-            value={body}
-            onInput={(e: any) => onChange({ body: e.target.value })}
-            placeholder="Notification body..."
-            rows={4}
-            growing
-            style={{ width: '100%' }}
+          }
+        >
+          <TextInput
+            value={title}
+            onChange={(v) => onChange({ title: v })}
+            placeholder="Notification title…"
           />
-          <div className="fullEditorMeta">
-            <span className={`fullEditorCharCount ${body.length > BODY_MAX ? 'fullEditorCharOver' : ''}`}>
+        </Field>
+        <Field
+          label="Body"
+          helper={
+            <span className={body.length > BODY_MAX ? 'formFieldOver' : ''}>
               {body.length} / {BODY_MAX}
             </span>
-          </div>
-        </div>
-
-        <div className="fullEditorHint">
-          Title and body are automatically editable in flow settings.
-        </div>
-      </div>
-
-      {/* Right: push preview */}
-      <div className="fullEditorRight">
-        <div className="fullEditorPreviewHeader">
-          <span className="fullEditorPreviewLabel">Push Preview</span>
-        </div>
-        <div className="fullEditorPreviewFrame">
-          <div className="pushPreview">
-            <div className="pushNotification">
-              <div className="pushNotifIcon">&#9900;</div>
-              <div className="pushNotifContent">
-                <div className="pushNotifApp">Your App</div>
-                <div className="pushNotifTitle">{title || 'Notification title'}</div>
-                <div className="pushNotifBody">{body || 'Notification body text...'}</div>
-              </div>
-              <div className="pushNotifTime">now</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+          }
+        >
+          <TextAreaInput
+            value={body}
+            onChange={(v) => onChange({ body: v })}
+            placeholder="Notification body…"
+            rows={4}
+          />
+        </Field>
+      </FormSection>
+    </>
   );
 }

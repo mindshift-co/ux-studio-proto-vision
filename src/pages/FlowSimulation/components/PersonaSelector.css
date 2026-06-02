@@ -116,3 +116,38 @@
   display: flex;
   justify-content: flex-end;
 }
+
+/* Validated state */
+.personaCard--validated {
+  background: linear-gradient(135deg, rgba(37, 111, 58, 0.06), rgba(37, 111, 58, 0.02));
+  border-color: rgba(37, 111, 58, 0.25);
+}
+
+.personaValidatedTick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #256f3a;
+  color: #fff;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.personaValidatedTick [ui5-icon] {
+  color: #fff;
+}
+
+.personaPreferredChannel {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.personaPathDot {
+  color: var(--sapContent_LabelColor, #5b738b);
+}

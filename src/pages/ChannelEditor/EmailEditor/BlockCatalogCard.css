@@ -1,0 +1,363 @@
+/* ─── Block catalog card (clickable thumbnail + label) ─── */
+
+.blockCatalogCard {
+  background: #fff;
+  border: 1px solid rgba(34, 53, 72, 0.1);
+  border-radius: 10px;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.blockCatalogCard:hover {
+  border-color: var(--sapBrandColor, #0070f2);
+  box-shadow: 0 4px 12px rgba(0, 112, 242, 0.12);
+  transform: translateY(-1px);
+}
+
+.blockCatalogCardBody {
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.blockCatalogCardLabel {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--sapTextColor, #1d2d3e);
+  line-height: 1.3;
+}
+
+.blockCatalogCardDesc {
+  font-size: 0.6875rem;
+  color: var(--sapContent_LabelColor, #5b738b);
+  line-height: 1.35;
+}
+
+/* ─── Thumbnails ─── */
+
+.thumb {
+  height: 96px;
+  background: linear-gradient(180deg, #f8f9fb 0%, #eef1f6 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  position: relative;
+  overflow: hidden;
+}
+
+.thumb-line {
+  height: 6px;
+  background: rgba(34, 53, 72, 0.18);
+  border-radius: 3px;
+  width: 100%;
+}
+
+.thumb-line.bold { background: rgba(34, 53, 72, 0.32); height: 8px; }
+.thumb-line.short { width: 70%; }
+.thumb-line.tiny { height: 4px; width: 60%; }
+
+.thumb-cta-pill {
+  background: var(--sapBrandColor, #0070f2);
+  width: 60%;
+  height: 10px;
+  border-radius: 5px;
+  margin-top: 4px;
+}
+
+.thumb-cta-pill.big {
+  width: 50%;
+  height: 14px;
+  border-radius: 7px;
+  align-self: center;
+  margin-top: 0;
+}
+
+/* Header */
+.thumb-header {
+  align-items: stretch;
+  gap: 6px;
+}
+
+.thumb-logo {
+  background: linear-gradient(135deg, #0070f2, #4ba3f5);
+  color: #fff;
+  font-size: 0.5625rem;
+  font-weight: 800;
+  padding: 3px 6px;
+  border-radius: 3px;
+  align-self: flex-start;
+  letter-spacing: 0.04em;
+}
+
+/* Hero */
+.thumb-hero {
+  background: linear-gradient(135deg, #5d36ff, #9b7fff);
+  padding: 0;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.thumb-hero-overlay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px;
+}
+
+.thumb-hero-overlay .thumb-line {
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.thumb-hero-overlay .thumb-line.bold {
+  background: #fff;
+  width: 70%;
+}
+
+.thumb-hero-overlay .thumb-line.short {
+  width: 50%;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.thumb-hero-overlay .thumb-cta-pill {
+  background: #fff;
+  margin-top: 6px;
+}
+
+/* Text */
+.thumb-text { gap: 5px; }
+
+/* Image */
+.thumb-image {
+  align-items: center;
+  justify-content: center;
+}
+
+.thumb-image [ui5-icon] {
+  font-size: 1.5rem;
+  color: rgba(34, 53, 72, 0.32);
+}
+
+/* Gallery */
+.thumb-gallery {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 4px;
+  padding: 12px;
+}
+
+.thumb-gallery-cell {
+  background: rgba(34, 53, 72, 0.08);
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.thumb-gallery-cell [ui5-icon] {
+  font-size: 0.75rem;
+  color: rgba(34, 53, 72, 0.32);
+}
+
+/* Video */
+.thumb-video {
+  align-items: stretch;
+  gap: 6px;
+}
+
+.thumb-video-frame {
+  flex: 1;
+  background: rgba(34, 53, 72, 0.18);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.thumb-video-play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.thumb-video-play [ui5-icon] {
+  font-size: 0.6875rem;
+  color: #1d2d3e;
+}
+
+/* Quote */
+.thumb-quote {
+  position: relative;
+  padding-top: 24px;
+}
+
+.thumb-quote-mark {
+  position: absolute;
+  top: 0;
+  left: 12px;
+  font-family: Georgia, serif;
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--sapBrandColor, #0070f2);
+  opacity: 0.4;
+}
+
+/* Button */
+.thumb-button {
+  align-items: center;
+  justify-content: center;
+}
+
+/* Two-column */
+.thumb-twoCol {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 12px;
+  align-items: center;
+}
+
+.thumb-twoCol-img {
+  background: rgba(34, 53, 72, 0.08);
+  border-radius: 4px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.thumb-twoCol-img [ui5-icon] {
+  font-size: 1rem;
+  color: rgba(34, 53, 72, 0.32);
+}
+
+.thumb-twoCol-text {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* Product card */
+.thumb-productCard {
+  align-items: center;
+  gap: 5px;
+  padding: 8px;
+}
+
+.thumb-product-img {
+  background: rgba(34, 53, 72, 0.08);
+  border-radius: 4px;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.thumb-product-img [ui5-icon] {
+  font-size: 0.875rem;
+  color: rgba(34, 53, 72, 0.32);
+}
+
+.thumb-productCard .thumb-line {
+  width: 80%;
+}
+
+.thumb-productCard .thumb-cta-pill {
+  width: 70%;
+  margin-top: 0;
+}
+
+/* Product recs (3-up) */
+.thumb-productRecs {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 4px;
+  padding: 12px;
+}
+
+.thumb-product-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: center;
+}
+
+.thumb-product-mini-img {
+  background: rgba(34, 53, 72, 0.08);
+  border-radius: 3px;
+  width: 100%;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.thumb-product-mini-img [ui5-icon] {
+  font-size: 0.625rem;
+  color: rgba(34, 53, 72, 0.32);
+}
+
+/* Divider */
+.thumb-divider {
+  align-items: center;
+  justify-content: center;
+}
+
+.thumb-divider-line {
+  width: 70%;
+  height: 2px;
+  background: rgba(34, 53, 72, 0.32);
+  border-radius: 1px;
+}
+
+/* Spacer */
+.thumb-spacer {
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.thumb-spacer-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.thumb-spacer-arrow [ui5-icon] {
+  font-size: 0.875rem;
+  color: rgba(34, 53, 72, 0.32);
+}
+
+/* Footer */
+.thumb-footer {
+  align-items: center;
+  gap: 6px;
+}
+
+.thumb-socials {
+  display: flex;
+  gap: 6px;
+}
+
+.thumb-socials > span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(34, 53, 72, 0.24);
+}

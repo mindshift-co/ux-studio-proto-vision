@@ -1,35 +1,66 @@
 /* src/pages/SystemMap/SystemMap.css */
 
 .smPage {
-  padding: 28px 32px;
-  background: #12161f;
-  min-height: 100vh;
-  color: #e8ecf0;
+  padding: 1.5rem 2rem;
+  background: var(--sapBackgroundColor, #f5f6f7);
+  min-height: 100%;
+  color: var(--sapTextColor, #223548);
   font-family: '72', Arial, Helvetica, sans-serif;
 }
 
 .smTitle {
   font-size: 18px;
   font-weight: 600;
-  color: #fff;
+  color: var(--sapTextColor, #223548);
   margin-bottom: 4px;
 }
 
 .smSubtitle {
   font-size: 12px;
-  color: #8892a4;
-  margin-bottom: 24px;
+  color: var(--sapContent_LabelColor, #6a7689);
+  margin-bottom: 0;
 }
+
+.smHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 20px;
+}
+
+.smFocusBtn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-family: '72', Arial, Helvetica, sans-serif;
+  font-weight: 500;
+  color: var(--sapButton_TextColor, #0064d9);
+  background: transparent;
+  border: 1px solid var(--sapButton_BorderColor, #0064d9);
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+.smFocusBtn:hover {
+  background: var(--sapButton_Hover_Background, #e8f1fb);
+}
+
+.smHint { color: var(--sapContent_LabelColor, #6a7689); font-style: italic; }
 
 /* ── Joule wrapper ──────────────────────────────── */
 .smJouleWrapper {
-  max-width: 1100px;
+  max-width: 1200px;
   margin: 0 auto;
   background: linear-gradient(160deg, #0d2419 0%, #122e1e 40%, #0d2419 100%);
   border: 2px solid #4db37e;
   border-radius: 16px;
   padding: 0;
-  box-shadow: 0 0 60px rgba(77,179,126,0.13), 0 0 120px rgba(77,179,126,0.05);
+  box-shadow: 0 4px 24px rgba(77,179,126,0.18), 0 1px 4px rgba(0,0,0,0.08);
   position: relative;
 }
 
@@ -69,6 +100,13 @@
   text-transform: uppercase; border-radius: 20px; padding: 2px 9px;
 }
 
+/* ── EC panel interactive states ───────────────── */
+.smEcPanel--active {
+  box-shadow: 0 0 0 2px rgba(168,85,247,0.5);
+  border-color: rgba(168,85,247,0.6) !important;
+}
+.smEcPanel--dimmed { opacity: 0.35; }
+
 /* ── Joule center column ────────────────────────── */
 .smJouleCol {
   display: flex; flex-direction: column; align-items: center;
@@ -76,6 +114,17 @@
   padding: 20px 12px;
   background: transparent;
   border: none;
+}
+
+.smJouleCol--clickable {
+  cursor: pointer;
+  border-radius: 10px;
+  transition: background 0.2s;
+}
+.smJouleCol--clickable:hover { background: rgba(77,179,126,0.07); }
+.smJouleCol--active {
+  background: rgba(77,179,126,0.1);
+  box-shadow: 0 0 0 1px rgba(77,179,126,0.35);
 }
 
 .smJouleCore {
@@ -116,7 +165,7 @@
   border-radius: 4px; padding: 3px 6px; margin-bottom: 3px;
   display: flex; align-items: center; gap: 4px;
 }
-.smCtrlNote { font-size: 7.5px; color: #8892a4; margin-top: 4px; }
+.smCtrlNote { font-size: 7.5px; color: rgba(255,255,255,0.4); margin-top: 4px; }
 
 /* ── CX panel ───────────────────────────────────── */
 .smCxPanel {
@@ -132,13 +181,13 @@
   border-bottom: 1px solid rgba(255,255,255,0.08);
 }
 .smPanelDot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-.smPanelName { font-size: 13px; font-weight: 700; }
-.smPanelSub { font-size: 10px; color: #8892a4; margin-top: 1px; }
+.smPanelName { font-size: 13px; font-weight: 700; color: #e8ecf0; }
+.smPanelSub { font-size: 10px; color: rgba(255,255,255,0.45); margin-top: 1px; }
 
 /* ── Section label ──────────────────────────────── */
 .smSectionLabel {
   font-size: 9px; font-weight: 700; text-transform: uppercase;
-  letter-spacing: 1px; color: #8892a4;
+  letter-spacing: 1px; color: rgba(255,255,255,0.4);
   margin-bottom: 6px; margin-top: 10px;
 }
 
@@ -164,10 +213,10 @@
   font-size: 6px; font-weight: 700; color: white; flex-shrink: 0;
 }
 .smSubsecName { font-size: 8.5px; font-weight: 700; color: #e8ecf0; }
-.smSubsecRole { font-size: 7.5px; color: #8892a4; }
+.smSubsecRole { font-size: 7.5px; color: rgba(255,255,255,0.45); }
 .smSubsecItems { display: flex; flex-direction: column; gap: 2px; }
 .smSubsecItem {
-  font-size: 7.5px; color: #8892a4; line-height: 1.3;
+  font-size: 7.5px; color: rgba(255,255,255,0.45); line-height: 1.3;
   display: flex; gap: 3px;
 }
 .smSubsecItem strong { color: #b8c8da; font-weight: 600; white-space: nowrap; }
@@ -179,17 +228,17 @@
 }
 .smTriggerLabel {
   font-size: 7.5px; font-weight: 700; text-transform: uppercase;
-  letter-spacing: 0.8px; color: #8892a4; margin-bottom: 3px;
+  letter-spacing: 0.8px; color: rgba(255,255,255,0.4); margin-bottom: 3px;
 }
-.smTriggerItem { font-size: 7.5px; color: #8892a4; }
+.smTriggerItem { font-size: 7.5px; color: rgba(255,255,255,0.45); }
 .smTriggerItem strong { color: #b8c8da; font-weight: 600; }
-.smArrBlue { color: rgba(110,179,247,0.7); }
-.smArrPurple { color: rgba(192,132,232,0.7); }
+.smArrBlue { color: rgba(110,179,247,0.8); }
+.smArrPurple { color: rgba(192,132,232,0.8); }
 
 /* ── Channels ───────────────────────────────────── */
 .smChannels { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 10px; }
 .smChannelTag {
-  background: rgba(168,85,247,0.12);
+  background: rgba(168,85,247,0.15);
   border-radius: 4px; padding: 2px 6px;
   font-size: 8px; color: #c084e8;
 }
@@ -216,8 +265,6 @@
   transition: opacity 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
 .smCxCard:hover { border-color: rgba(255,255,255,0.25); }
-
-/* Interactive states */
 .smCxCard--active {
   box-shadow: 0 0 0 2px rgba(77,179,126,0.5);
   border-color: rgba(77,179,126,0.6) !important;
@@ -227,9 +274,9 @@
 .smCxHeader { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
 .smCxDot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
 .smCxName { font-size: 10.5px; font-weight: 700; }
-.smCxSub { font-size: 8px; color: #8892a4; margin-top: 1px; }
+.smCxSub { font-size: 8px; color: rgba(255,255,255,0.4); margin-top: 1px; }
 
-/* compact mini-persona row (Commerce / SF / Ariba) */
+/* compact mini-persona row */
 .smMiniPersonas { display: flex; gap: 4px; margin-bottom: 7px; flex-wrap: wrap; }
 .smMiniPersona {
   display: flex; align-items: center; gap: 3px;
@@ -243,76 +290,205 @@
 }
 
 .smCxActivities { display: flex; flex-direction: column; gap: 3px; }
-.smCxAct { font-size: 8px; color: #8892a4; line-height: 1.4; }
+.smCxAct { font-size: 8px; color: rgba(255,255,255,0.45); line-height: 1.4; }
 .smCxAct strong { color: #b8c8da; font-weight: 600; }
 
-/* ── User space / persona cards ─────────────────── */
-.smSpaceSection { max-width: 1100px; margin: 20px auto 0; }
-.smSpaceLabel {
-  font-size: 9px; font-weight: 700; text-transform: uppercase;
-  letter-spacing: 1.2px; color: #8892a4; margin-bottom: 10px;
+/* ── Card hint ──────────────────────────────────── */
+.smCardHint {
+  margin-top: 6px;
+  font-size: 7.5px;
+  color: rgba(255,255,255,0.22);
+  text-align: right;
+  letter-spacing: 0.3px;
 }
 
-.smSpacesGrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+/* ── User space section ─────────────────────────── */
+.smSpaceSection {
+  max-width: 1200px;
+  margin: 20px auto 0;
+}
+.smSpaceLabel {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1.2px; color: var(--sapContent_LabelColor, #6a7689);
+  margin-bottom: 10px;
+}
+
+.smSpacesGrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
 
 .smUserSpace {
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 10px; padding: 11px 12px;
+  background: var(--sapTile_Background, #fff);
+  border: 1px solid var(--sapTile_BorderColor, #e5e5e5);
+  border-radius: 10px; padding: 14px 14px;
   cursor: pointer;
   transition: border-color 0.2s, box-shadow 0.2s, opacity 0.2s;
 }
-.smUserSpace:hover { border-color: rgba(255,255,255,0.22); }
-.smUserSpace--active { box-shadow: 0 0 0 2px rgba(77,179,126,0.4); }
-.smUserSpace--dimmed { opacity: 0.35; }
+.smUserSpace:hover {
+  box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  border-color: #c8d0da;
+}
+.smUserSpace--active {
+  box-shadow: 0 0 0 2px rgba(0,112,242,0.3);
+  border-color: var(--sapBrandColor, #0070f2) !important;
+}
+.smUserSpace--dimmed { opacity: 0.4; }
 
 .smSpaceHeader {
-  display: flex; align-items: center; gap: 8px;
-  margin-bottom: 9px; padding-bottom: 8px;
-  border-bottom: 1px solid rgba(255,255,255,0.07);
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 10px; padding-bottom: 10px;
+  border-bottom: 1px solid var(--sapTile_BorderColor, #e5e5e5);
 }
 .smSpaceAv {
-  width: 28px; height: 28px; border-radius: 50%;
+  width: 32px; height: 32px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  font-size: 12px; font-weight: 700; color: white; flex-shrink: 0;
+  font-size: 13px; font-weight: 700; color: white; flex-shrink: 0;
 }
-.smSpaceName { font-size: 11px; font-weight: 600; color: #fff; }
-.smSpaceRole { font-size: 8.5px; color: #8892a4; margin-top: 1px; }
-.smSpaceProduct { font-size: 7.5px; font-weight: 600; margin-top: 2px; }
+.smSpaceName { font-size: 13px; font-weight: 600; color: var(--sapTextColor, #223548); }
+.smSpaceRole { font-size: 11px; color: var(--sapContent_LabelColor, #6a7689); margin-top: 1px; }
+.smSpaceProduct { font-size: 10px; font-weight: 600; margin-top: 3px; }
 
-.smWidgets { display: flex; flex-direction: column; gap: 3px; }
+.smWidgets { display: flex; flex-direction: column; gap: 4px; }
 .smWidget {
-  background: rgba(77,179,126,0.08);
-  border: 1px solid rgba(77,179,126,0.18);
-  border-radius: 5px; padding: 4px 7px;
-  font-size: 8px; color: #c8e6d6;
-  display: flex; align-items: center; gap: 5px;
+  background: #f0faf5;
+  border: 1px solid #c8e6d6;
+  border-radius: 6px; padding: 5px 9px;
+  font-size: 11px; color: #2d6a4f;
+  display: flex; align-items: center; gap: 6px;
+  line-height: 1.3;
 }
 .smWidget--ask {
-  background: rgba(77,179,126,0.04);
-  border-color: rgba(77,179,126,0.12);
-  color: #7dd3a8; font-style: italic;
+  background: #f8fcfa;
+  border-color: #d4eddf;
+  color: #52a882; font-style: italic;
 }
 
-/* ── Joule center column clickable ──────────────── */
-.smJouleCol--clickable {
-  cursor: pointer;
-  border-radius: 10px;
-  transition: background 0.2s;
+/* ── Legend ─────────────────────────────────────── */
+.smLegend {
+  max-width: 1200px; margin: 16px auto 0;
+  padding-top: 14px; border-top: 1px solid var(--sapTile_BorderColor, #e5e5e5);
+  display: flex; gap: 20px; flex-wrap: wrap;
+  font-size: 11px; color: var(--sapContent_LabelColor, #6a7689);
 }
-.smJouleCol--clickable:hover { background: rgba(77,179,126,0.07); }
-.smJouleCol--active {
-  background: rgba(77,179,126,0.1);
-  box-shadow: 0 0 0 1px rgba(77,179,126,0.35);
+.smLegendItem { display: flex; align-items: center; gap: 6px; }
+.smLegendDot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* ── Overlay ────────────────────────────────────── */
+.smOverlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 200;
+  animation: smFadeIn 0.15s ease;
 }
+
+/* ── Detail panel ───────────────────────────────── */
+.smDetail {
+  position: fixed;
+  top: 0; right: 0; bottom: 0;
+  width: 500px;
+  background: var(--sapTile_Background, #fff);
+  border-left: 1px solid var(--sapTile_BorderColor, #e5e5e5);
+  z-index: 201;
+  overflow-y: auto;
+  padding: 32px 28px 40px;
+  animation: smSlideIn 0.22s cubic-bezier(0.22,1,0.36,1);
+  color: var(--sapTextColor, #223548);
+}
+
+@keyframes smFadeIn { from { opacity: 0 } to { opacity: 1 } }
+@keyframes smSlideIn { from { transform: translateX(100%) } to { transform: translateX(0) } }
+
+.smDetailClose {
+  position: absolute; top: 20px; right: 24px;
+  background: var(--sapBackgroundColor, #f5f6f7);
+  border: 1px solid var(--sapTile_BorderColor, #e5e5e5);
+  border-radius: 50%; width: 32px; height: 32px;
+  color: var(--sapTextColor, #223548); font-size: 14px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s;
+}
+.smDetailClose:hover { background: #e5e8ec; }
+
+.smDetailHeader {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding-bottom: 20px; margin-bottom: 24px;
+  border-bottom: 2px solid;
+}
+.smDetailDot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+.smDetailName { font-size: 20px; font-weight: 700; line-height: 1.2; }
+.smDetailSub { font-size: 13px; color: var(--sapContent_LabelColor, #6a7689); margin-top: 4px; }
+
+.smDetailPersonas { display: flex; flex-direction: column; gap: 16px; margin-bottom: 28px; }
+
+.smDetailPersona {
+  background: var(--sapBackgroundColor, #f5f6f7);
+  border: 1px solid var(--sapTile_BorderColor, #e5e5e5);
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+.smDetailPersonaHeader {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 14px; padding-bottom: 12px;
+  border-bottom: 1px solid var(--sapTile_BorderColor, #e5e5e5);
+}
+.smDetailAv {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 700; color: white; flex-shrink: 0;
+}
+.smDetailPersonaName { font-size: 16px; font-weight: 700; color: var(--sapTextColor, #223548); }
+.smDetailPersonaRole { font-size: 12px; color: var(--sapContent_LabelColor, #6a7689); margin-top: 2px; }
+
+.smDetailItems { display: flex; flex-direction: column; gap: 8px; }
+.smDetailItem {
+  display: flex; align-items: baseline; gap: 8px;
+  font-size: 13px; line-height: 1.4;
+}
+.smDetailItemLabel {
+  font-weight: 700; color: var(--sapTextColor, #223548);
+  min-width: 130px; flex-shrink: 0;
+}
+.smDetailItemDesc { color: var(--sapContent_LabelColor, #6a7689); }
+
+.smDetailSection { margin-bottom: 22px; }
+.smDetailSectionTitle {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--sapContent_LabelColor, #6a7689);
+  margin-bottom: 10px;
+}
+
+.smDetailTrigger {
+  font-size: 13px; color: var(--sapTextColor, #223548); line-height: 1.5;
+  padding: 9px 13px; margin-bottom: 6px;
+  background: var(--sapBackgroundColor, #f5f6f7);
+  border: 1px solid var(--sapTile_BorderColor, #e5e5e5);
+  border-radius: 8px;
+  display: flex; align-items: baseline; gap: 8px;
+}
+
+.smDetailChips { display: flex; flex-wrap: wrap; gap: 6px; }
+.smDetailChip {
+  border-radius: 6px; padding: 4px 12px;
+  font-size: 12px; font-weight: 500;
+}
+.smDetailChip--purple {
+  background: rgba(168,85,247,0.08);
+  border: 1px solid rgba(168,85,247,0.25);
+  color: #7800a3;
+}
+.smDetailChip--green {
+  background: #f0faf5;
+  border: 1px solid #c8e6d6;
+  color: #2d6a4f;
+  display: flex; align-items: center; gap: 5px;
+}
+.smDetailChip--green::before { content: '✦'; font-size: 9px; color: #4db37e; }
 
 /* ── Control Center detail ──────────────────────── */
 .smDetailControlSteps { display: flex; flex-direction: column; gap: 0; }
 
 .smDetailControlStep {
   display: flex; gap: 14px; align-items: flex-start;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.08);
+  background: var(--sapBackgroundColor, #f5f6f7);
+  border: 1px solid var(--sapTile_BorderColor, #e5e5e5);
   border-radius: 10px; padding: 14px 16px;
 }
 .smDetailControlBadge {
@@ -323,160 +499,21 @@
   margin-top: 2px;
 }
 .smDetailControlTitle {
-  font-size: 14px; font-weight: 700; color: #e8ecf0;
+  font-size: 14px; font-weight: 700; color: var(--sapTextColor, #223548);
   margin-bottom: 5px;
 }
 .smDetailControlDesc {
-  font-size: 13px; color: #8892a4; line-height: 1.5;
+  font-size: 13px; color: var(--sapContent_LabelColor, #6a7689); line-height: 1.5;
 }
 .smDetailControlArrow {
-  text-align: center; color: #fbbf24; font-size: 18px;
+  text-align: center; color: #f59e0b; font-size: 18px;
   padding: 4px 0;
 }
 .smDetailControlNote {
   margin-top: 12px;
-  font-size: 12px; color: #8892a4;
-  background: rgba(251,191,36,0.07);
-  border: 1px solid rgba(251,191,36,0.2);
+  font-size: 12px; color: #92400e;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
   border-radius: 8px; padding: 10px 14px;
   line-height: 1.5;
 }
-
-/* ── EC panel interactive states ───────────────── */
-.smEcPanel--active {
-  box-shadow: 0 0 0 2px rgba(168,85,247,0.5);
-  border-color: rgba(168,85,247,0.6) !important;
-}
-.smEcPanel--dimmed { opacity: 0.35; }
-
-/* ── Card hint ──────────────────────────────────── */
-.smCardHint {
-  margin-top: 6px;
-  font-size: 7.5px;
-  color: rgba(255,255,255,0.25);
-  text-align: right;
-  letter-spacing: 0.3px;
-}
-
-/* ── Subtitle hint ──────────────────────────────── */
-.smHint { color: rgba(255,255,255,0.3); font-style: italic; }
-
-/* ── Overlay ────────────────────────────────────── */
-.smOverlay {
-  position: fixed; inset: 0;
-  background: rgba(0,0,0,0.55);
-  z-index: 200;
-  animation: smFadeIn 0.15s ease;
-}
-
-/* ── Detail panel ───────────────────────────────── */
-.smDetail {
-  position: fixed;
-  top: 0; right: 0; bottom: 0;
-  width: 480px;
-  background: #1a1f2e;
-  border-left: 2px solid rgba(255,255,255,0.1);
-  z-index: 201;
-  overflow-y: auto;
-  padding: 32px 28px 40px;
-  animation: smSlideIn 0.22s cubic-bezier(0.22,1,0.36,1);
-}
-
-@keyframes smFadeIn { from { opacity: 0 } to { opacity: 1 } }
-@keyframes smSlideIn { from { transform: translateX(100%) } to { transform: translateX(0) } }
-
-.smDetailClose {
-  position: absolute; top: 20px; right: 24px;
-  background: rgba(255,255,255,0.08);
-  border: 1px solid rgba(255,255,255,0.15);
-  border-radius: 50%; width: 32px; height: 32px;
-  color: #e8ecf0; font-size: 14px; cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
-  transition: background 0.15s;
-}
-.smDetailClose:hover { background: rgba(255,255,255,0.15); }
-
-.smDetailHeader {
-  display: flex; align-items: flex-start; gap: 12px;
-  padding-bottom: 20px; margin-bottom: 24px;
-  border-bottom: 2px solid;
-}
-.smDetailDot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; margin-top: 3px; }
-.smDetailName { font-size: 20px; font-weight: 700; line-height: 1.2; }
-.smDetailSub { font-size: 13px; color: #8892a4; margin-top: 4px; }
-
-.smDetailPersonas { display: flex; flex-direction: column; gap: 18px; margin-bottom: 28px; }
-
-.smDetailPersona {
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.09);
-  border-radius: 12px;
-  padding: 16px 18px;
-}
-.smDetailPersonaHeader {
-  display: flex; align-items: center; gap: 12px;
-  margin-bottom: 14px; padding-bottom: 12px;
-  border-bottom: 1px solid rgba(255,255,255,0.08);
-}
-.smDetailAv {
-  width: 40px; height: 40px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 16px; font-weight: 700; color: white; flex-shrink: 0;
-}
-.smDetailPersonaName { font-size: 16px; font-weight: 700; color: #fff; }
-.smDetailPersonaRole { font-size: 12px; color: #8892a4; margin-top: 2px; }
-
-.smDetailItems { display: flex; flex-direction: column; gap: 8px; }
-.smDetailItem {
-  display: flex; align-items: baseline; gap: 8px;
-  font-size: 13px; line-height: 1.4;
-}
-.smDetailItemLabel {
-  font-weight: 700; color: #c8d8e8;
-  min-width: 120px; flex-shrink: 0;
-}
-.smDetailItemDesc { color: #8892a4; }
-
-.smDetailSection { margin-bottom: 22px; }
-.smDetailSectionTitle {
-  font-size: 11px; font-weight: 700; text-transform: uppercase;
-  letter-spacing: 1px; color: #8892a4;
-  margin-bottom: 10px;
-}
-
-.smDetailTrigger {
-  font-size: 13px; color: #b8c8da; line-height: 1.5;
-  padding: 8px 12px; margin-bottom: 6px;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.07);
-  border-radius: 8px;
-  display: flex; align-items: baseline; gap: 8px;
-}
-
-.smDetailChips { display: flex; flex-wrap: wrap; gap: 6px; }
-.smDetailChip {
-  border-radius: 6px; padding: 4px 11px;
-  font-size: 12px; font-weight: 500;
-}
-.smDetailChip--purple {
-  background: rgba(168,85,247,0.15);
-  border: 1px solid rgba(168,85,247,0.3);
-  color: #c084e8;
-}
-.smDetailChip--green {
-  background: rgba(77,179,126,0.12);
-  border: 1px solid rgba(77,179,126,0.25);
-  color: #a8d8b8;
-  display: flex; align-items: center; gap: 5px;
-}
-.smDetailChip--green::before { content: '✦'; font-size: 9px; color: #4db37e; }
-
-/* ── Legend ─────────────────────────────────────── */
-.smLegend {
-  max-width: 1100px; margin: 14px auto 0;
-  padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.07);
-  display: flex; gap: 18px; flex-wrap: wrap;
-  font-size: 10px; color: #8892a4;
-}
-.smLegendItem { display: flex; align-items: center; gap: 5px; }
-.smLegendDot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }

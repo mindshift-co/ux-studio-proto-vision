@@ -178,3 +178,382 @@ h3.emailPreviewHeading { font-size: 1.0625rem; }
   border-top: 1px solid #e8e8e8;
   margin: 0.5rem 0;
 }
+
+/* ── Composite block previews ───────────────────────────── */
+.emailPreviewImagePlaceholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 4px;
+  background: linear-gradient(135deg, #f0f3f7, #e1e7ed);
+  border: 1px dashed #c4d0db;
+  border-radius: 6px;
+  color: #5b738b;
+  font-size: 0.75rem;
+  padding: 16px;
+  min-height: 80px;
+}
+
+.emailPreviewImagePlaceholder [ui5-icon] {
+  font-size: 1.25rem;
+}
+
+/* Hero */
+.emailPreviewHero {
+  position: relative;
+  margin: 0 -1rem 1rem;
+  overflow: hidden;
+  background: linear-gradient(135deg, #5d36ff, #9b7fff);
+  color: #fff;
+}
+
+.emailPreviewHeroOverlay {
+  padding: 24px 16px;
+  text-align: center;
+}
+
+.emailPreviewHeroOverlay h2 {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.emailPreviewHeroOverlay p {
+  margin: 0 0 12px;
+  font-size: 0.875rem;
+  opacity: 0.9;
+}
+
+.emailPreviewHero .emailPreviewButton {
+  background: #fff;
+  color: #5d36ff;
+}
+
+/* Header nav */
+.emailPreviewHeaderNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid #eef0f3;
+  margin-bottom: 12px;
+}
+
+.emailPreviewLogoMark {
+  font-weight: 800;
+  font-size: 0.875rem;
+  letter-spacing: 0.06em;
+  color: #1d2d3e;
+  background: linear-gradient(135deg, #0070f2, #4ba3f5);
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 4px;
+}
+
+.emailPreviewHeaderNav nav {
+  display: flex;
+  gap: 16px;
+}
+
+.emailPreviewHeaderLink {
+  font-size: 0.8125rem;
+  color: #5b738b;
+  font-weight: 500;
+}
+
+/* Footer */
+.emailPreviewFooter {
+  margin-top: 16px;
+  padding: 16px;
+  background: #f6f7f9;
+  border-radius: 6px;
+  text-align: center;
+}
+
+.emailPreviewFooterTagline {
+  font-size: 0.875rem;
+  font-style: italic;
+  color: #1d2d3e;
+  margin-bottom: 8px;
+}
+
+.emailPreviewFooterSocial {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.emailPreviewFooterIcon [ui5-icon] {
+  font-size: 0.875rem;
+  color: #5b738b;
+}
+
+.emailPreviewFooterFinePrint {
+  font-size: 0.6875rem;
+  color: #5b738b;
+  line-height: 1.4;
+}
+
+/* Product card */
+.emailPreviewProductCard {
+  border: 1px solid #eef0f3;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+  margin-bottom: 12px;
+}
+
+.emailPreviewProductCard img {
+  width: 100%;
+  display: block;
+  aspect-ratio: 16/10;
+  object-fit: cover;
+}
+
+.emailPreviewProductCardBody {
+  padding: 12px;
+  text-align: center;
+}
+
+.emailPreviewProductCardTitle {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #1d2d3e;
+  margin-bottom: 4px;
+}
+
+.emailPreviewProductCardPrice {
+  font-size: 1rem;
+  color: #256f3a;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+/* Product recs */
+.emailPreviewRecs {
+  margin: 16px 0;
+}
+
+.emailPreviewRecsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.emailPreviewRecsHeader h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1d2d3e;
+}
+
+.emailPreviewJouleBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(120, 88, 255, 0.12);
+  color: #5d36ff;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.emailPreviewJouleBadge [ui5-icon] {
+  font-size: 0.625rem;
+}
+
+.emailPreviewRecsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.emailPreviewRecsItem {
+  background: #fff;
+  border: 1px solid #eef0f3;
+  border-radius: 6px;
+  overflow: hidden;
+  text-align: center;
+}
+
+.emailPreviewRecsItem img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  display: block;
+}
+
+.emailPreviewRecsItemTitle {
+  font-size: 0.75rem;
+  color: #1d2d3e;
+  padding: 6px 4px 0;
+}
+
+.emailPreviewRecsItemPrice {
+  font-size: 0.75rem;
+  color: #256f3a;
+  font-weight: 600;
+  padding: 0 4px 6px;
+}
+
+/* Gallery */
+.emailPreviewGallery {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0;
+}
+
+.emailPreviewGallery--2x2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.emailPreviewGallery--3x1 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.emailPreviewGalleryItem img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  display: block;
+  border-radius: 4px;
+}
+
+/* Quote */
+.emailPreviewQuote {
+  background: #f6f3ff;
+  border-left: 3px solid #5d36ff;
+  padding: 12px 16px;
+  margin: 12px 0;
+  border-radius: 0 6px 6px 0;
+}
+
+.emailPreviewQuoteText {
+  font-size: 0.9375rem;
+  font-style: italic;
+  color: #1d2d3e;
+  line-height: 1.5;
+  margin-bottom: 6px;
+}
+
+.emailPreviewQuoteAttribution {
+  font-size: 0.8125rem;
+  color: #5b738b;
+  font-weight: 500;
+}
+
+/* Video */
+.emailPreviewVideo {
+  margin: 12px 0;
+}
+
+.emailPreviewVideoThumb {
+  position: relative;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #1d2d3e;
+}
+
+.emailPreviewVideoPlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.25);
+  color: #fff;
+  font-size: 2rem;
+}
+
+.emailPreviewVideoHeading {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #1d2d3e;
+  margin-top: 8px;
+  text-align: center;
+}
+
+/* Two-column */
+.emailPreviewTwoCol {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: center;
+  margin: 12px 0;
+}
+
+.emailPreviewTwoCol img {
+  width: 100%;
+  border-radius: 4px;
+  display: block;
+}
+
+.emailPreviewTwoColText h3 {
+  margin: 0 0 4px;
+  font-size: 0.9375rem;
+  color: #1d2d3e;
+}
+
+.emailPreviewTwoColText p {
+  margin: 0 0 6px;
+  font-size: 0.8125rem;
+  color: #5b738b;
+  line-height: 1.4;
+}
+
+/* Toolbar groups */
+.blockToolbarGroups {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.blockToolbarGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.blockToolbarGroupTitle {
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  color: var(--sapContent_LabelColor, #5b738b);
+}
+
+/* Composite-block compact field stack inside BlockCard */
+.blockCompositeFields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.blockHeaderLinksHint {
+  font-size: 0.75rem;
+  color: var(--sapContent_LabelColor, #5b738b);
+  font-style: italic;
+  padding: 4px 0;
+}
+
+.blockJouleBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 8px;
+  background: rgba(120, 88, 255, 0.12);
+  color: #5d36ff;
+  padding: 1px 6px;
+  border-radius: 8px;
+  font-size: 0.625rem;
+  font-weight: 600;
+}
+
+.blockJouleBadge [ui5-icon] {
+  font-size: 0.625rem;
+}
